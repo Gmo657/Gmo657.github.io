@@ -23,7 +23,7 @@
 
   /* ---- fond liquide ---- */
   .liquid{position:fixed;inset:-20%;z-index:0;pointer-events:none;filter:blur(70px) saturate(140%);opacity:.85}
-  .blob{position:absolute;border-radius:48% 52% 60% 40% / 55% 45% 55% 45%;mix-blend-mode:screen}
+  .blob{position:absolute;border-radius:48% 52% 60% 40% / 55% 45% 55% 45%}
   .b1{width:52vmax;height:52vmax;left:-8vmax;top:-10vmax;
     background:radial-gradient(circle at 40% 40%,#28f0c8,#0b6cff 70%,transparent 72%);
     animation:drift1 26s ease-in-out infinite}
@@ -42,9 +42,9 @@
   /* ---- verre liquide ---- */
   .glass{
     position:relative;isolation:isolate;
-    background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 45%,rgba(255,255,255,.11));
-    -webkit-backdrop-filter:blur(24px) saturate(190%);
-    backdrop-filter:blur(24px) saturate(190%);
+    background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 45%,rgba(255,255,255,.11)),rgba(12,16,30,.46);
+    -webkit-backdrop-filter:blur(20px) saturate(180%);
+    backdrop-filter:blur(20px) saturate(180%);
     border:1px solid var(--glass-line);
     box-shadow:
       0 24px 60px rgba(0,0,0,.45),
