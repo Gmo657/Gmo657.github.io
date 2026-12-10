@@ -113,6 +113,10 @@
     mask-image:radial-gradient(circle at 50% 50%,#000 10%,transparent 78%);
     -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 10%,transparent 78%)}
   .art-sky{background:linear-gradient(150deg,#0a2444,#12507e 42%,#3b1f70);color:#9beeff}
+  .art-quiz{background:linear-gradient(150deg,#052b2b,#0b4f4a 42%,#101a3f);color:#8ff7e4}
+  .art-quiz::before{content:"";position:absolute;inset:0;z-index:1;
+    background:radial-gradient(circle at 24% 22%,rgba(94,234,212,.5),transparent 45%),
+      radial-gradient(circle at 78% 76%,rgba(129,140,248,.5),transparent 48%)}
   .art-rift{background:linear-gradient(150deg,#170a2e,#2a1052 40%,#04203a);color:#b18cff}
   .art-rift::before{content:"";position:absolute;inset:0;z-index:1;
     background:radial-gradient(circle at 50% 50%,rgba(124,92,255,.55),transparent 55%),
@@ -191,7 +195,22 @@ var RIFT_ICON = '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
   '<circle cx="32" cy="32" r="11" stroke="currentColor" stroke-width="3" opacity=".6"/>' +
   '<path d="M32 22 41 41 32 36 23 41z" fill="currentColor" opacity=".95"/></svg>';
 
+var QUIZ_ICON = '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
+  '<rect x="12" y="10" width="40" height="44" rx="6" stroke="currentColor" stroke-width="3" opacity=".85"/>' +
+  '<path d="M21 24h22M21 33h22M21 42h13" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".75"/>' +
+  '<path d="M43 46l4-4 4 4-4 4z" fill="currentColor" opacity=".95"/></svg>';
+
 var PROJECTS = [
+  {
+    title: 'Quiz Conjugaison',
+    tag: 'Entra&icirc;nement',
+    description: 'Trente verbes et sept temps&nbsp;: pr&eacute;sent, imparfait, futur simple, conditionnel, subjonctif, pass&eacute; compos&eacute;, plus-que-parfait. Saisie libre ou choix multiple, correction imm&eacute;diate et score final.',
+    url: 'https://gmo657.github.io/quiz-conjugaison/',
+    repo: 'https://github.com/Gmo657/quiz-conjugaison',
+    art: 'art-quiz',
+    icon: QUIZ_ICON,
+    date: '2026-12-10'
+  },
   {
     title: 'Neon Rift',
     tag: 'Jeu 3D',
