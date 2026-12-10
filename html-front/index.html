@@ -75,11 +75,11 @@ function buildWorld(s){
     land[y*COLS+x]=(r+wob<1)?1:0;
   }
   var seeds=[];
-  for(var i=0;i<9000&&seeds.length<64;i++){
+  for(var i=0;i<9000&&seeds.length<72;i++){
     var sx=1+Math.floor(rnd()*(COLS-2)),sy=1+Math.floor(rnd()*(ROWS-2));
     if(!land[sy*COLS+sx])continue;
     var ok=true;
-    for(var k=0;k<seeds.length;k++){if(Math.hypot(seeds[k].x-sx,seeds[k].y-sy)<6.2){ok=false;break;}}
+    for(var k=0;k<seeds.length;k++){if(Math.hypot(seeds[k].x-sx,seeds[k].y-sy)<5.2){ok=false;break;}}
     if(ok)seeds.push({x:sx,y:sy});
   }
   var raw=seeds.map(function(s2,idx){return{id:idx,n:0,cx:0,cy:0};});
@@ -222,7 +222,7 @@ cv.addEventListener("pointerdown",function(e){
   var rect=cv.getBoundingClientRect();
   var x=(e.clientX-rect.left)*(W/rect.width),y=(e.clientY-rect.top)*(H/rect.height);
   var id=pointToProv(x,y);if(id<0)return;
-  if(owners[id]===mySlot){selected=id;setHint("Choisis une province voisine a attaquer.");return;}
+  if(owners[id]===mySlot){selected=id;setHint("Choisis une province voisine &agrave; attaquer.");return;}
   if(selected>=0&&prov[selected].adj[id]){
     if(isHost)attack(selected,id);
     else if(conns[0])conns[0].send({t:"atk",f:selected,to:id});
