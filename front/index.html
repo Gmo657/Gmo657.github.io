@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Front — conquête</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: radial-gradient(1200px 700px at 50% -10%, #14243f, #070b14 60%);
+    color: #eaf0ff;
+    font: 14px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 10px; padding: 12px; overflow: hidden;
+  }
+  header { width: min(960px, 100%); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 17px; margin: 0; letter-spacing: .04em; }
+  .stats { display: flex; gap: 14px; margin-left: auto; font-variant-numeric: tabular-nums; }
+  .stat { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #9fb0d0; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  canvas {
+    width: min(960px, 100%); height: auto; border-radius: 14px;
+    background: #0a1526; box-shadow: 0 18px 40px rgba(0,0,0,.45);
+    touch-action: manipulation; cursor: pointer;
+  }
+  .bar { width: min(960px, 100%); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  button {
+    background: rgba(255,255,255,.07); color: #eaf0ff; border: 1px solid rgba(255,255,255,.14);
+    padding: 9px 14px; border-radius: 10px; font: inherit; cursor: pointer;
+  }
+  button:hover { background: rgba(255,255,255,.13); }
+  button.on { background: #d52b1e; border-color: #d52b1e; color: #fff; }
+  .hint { color: #7f8fb0; font-size: 12.5px; margin-left: auto; }
+  #overlay {
+    position: fixed; inset: 0; display: none; place-items: center;
+    background: rgba(4,8,16,.72); backdrop-filter: blur(3px); z-index: 10;
+  }
+  #overlay.show { display: grid; }
+  .card {
+    background: #101a2c; border: 1px solid rgba(255,255,255,.12);
+    padding: 22px 26px; border-radius: 16px; text-align: center; max-width: 340px;
+  }
+  .card h2 { margin: 0 0 8px; font-size: 20px; }
+  .card p { margin: 0 0 16px; color: #9fb0d0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>FRONT</h1>
+  <div class="stats">
+    <div class="stat"><span class="dot" style="background:#d52b1e"></span><span id="sYou">0</span></div>
+    <div class="stat">provinces <b id="sProv">0</b></div>
+    <div class="stat">armées <b id="sArmy">0</b></div>
+  </div>
+</header>
+
+<canvas id="cv" width="960" height="600"></canvas>
+
+<div class="bar">
+  <button id="restart">Nouvelle partie</button>
+  <button class="sp on" data-sp="1">1×</button>
+  <button class="sp" data-sp="2">2×</button>
+  <button class="sp" data-sp="4">4×</button>
+  <span class="hint" id="hint">Clique une de tes provinces, puis une province voisine.</span>
+</div>
+
+<div id="overlay"><div class="card">
+  <h2 id="ovTitle">Victoire</h2>
+  <p id="ovText"></p>
+  <button id="ovBtn">Rejouer</button>
+</div></div>
+
+<script>
+(() => {
+  const cv = document.getElementById("cv");
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  const COLS = 80, ROWS = 50, CELL = 12;
+  const NEUTRAL = 0;
+  const COLORS = ["#3b4a63", "#d52b1e", "#3b82f6", "#22c55e", "#a855f7"];
+
+  let prov = [], cells = [], players = [], selected = -1, speed = 1, over = false;
+  let hover = -1, lastTime = 0, acc = 0, botAcc = 0;
+
+  const rnd = (() => { let s = Date.now() % 2147483647; return () => (s = s * 16807 % 2147483647) / 2147483647; })();
+
+  function buildMap() {
+    // masque de terre : blob irrégulier
+    const cx = COLS / 2, cy = ROWS / 2;
+    const ph = [rnd() * 6, rnd() * 6, rnd() * 6];
+    const land = new Uint8Array(COLS * ROWS);
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        const dx = (x - cx) / (COLS * 0.42), dy = (y - cy) / (ROWS * 0.42);
+        const r = Math.hypot(dx, dy);
+        const wob = 0.16 * Math.sin(x * 0.22 + ph[0]) + 0.12 * Math.cos(y * 0.3 + ph[1]) + 0.08 * Math.sin((x + y) * 0.18 + ph[2]);
+        land[y * COLS + x] = r + wob < 1 ? 1 : 0;
+      }
+    }
+    // graines de provinces
+    const seeds = [];
+    const tries = 9000;
+    for (let i = 0; i < tries && seeds.length < 64; i++) {
+      const x = 1 + Math.floor(rnd() * (COLS - 2)), y = 1 + Math.floor(rnd() * (ROWS - 2));
+      if (!land[y * COLS + x]) continue;
+      if (seeds.some(s => Math.hypot(s.x - x, s.y - y) < 6.2)) continue;
+      seeds.push({ x, y });
+    }
+    prov = seeds.map((s, i) => ({ id: i, sx: s.x, sy: s.y, owner: NEUTRAL, troops: 6 + Math.floor(rnd() * 8), adj: new Set(), cx: 0, cy: 0, n: 0 }));
+    cells = new Int16Array(COLS * ROWS).fill(-1);
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        if (!land[y * COLS + x]) continue;
+        let best = -1, bd = 1e9;
+        for (const s of seeds) {
+          const d = (s.x - x) ** 2 + (s.y - y) ** 2;
+          if (d < bd) { bd = d; best = s.id; }
+        }
+        cells[y * COLS + x] = best;
+        prov[best].cx += x; prov[best].cy += y; prov[best].n++;
+      }
+    }
+    for (const p of prov) { if (p.n) { p.cx /= p.n; p.cy /= p.n; } }
+    // adjacences
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        const a = cells[y * COLS + x];
+        if (a < 0) continue;
+        if (x + 1 < COLS) { const b = cells[y * COLS + x + 1]; if (b >= 0 && b !== a) { prov[a].adj.add(b); prov[b].adj.add(a); } }
+        if (y + 1 < ROWS) { const b = cells[(y + 1) * COLS + x]; if (b >= 0 && b !== a) { prov[a].adj.add(b); prov[b].adj.add(a); } }
+      }
+    }
+    prov = prov.filter(p => p.n > 0);
+    // respawn des joueurs sur 4 provinces éloignées
+    players = [1, 2, 3, 4].map(id => ({ id, color: COLORS[id], alive: true }));
+    const spots = [];
+    for (let i = 0; i < 4; i++) {
+      let best = null, bd = -1;
+      for (const p of prov) {
+        if (spots.some(s => s.id === p.id) || p.n < 20) continue;
+        const d = spots.length ? Math.min(...spots.map(s => Math.hypot(p.cx - s.cx, p.cy - s.cy))) : 1e9;
+        if (d > bd) { bd = d; best = p; }
+      }
+      if (best) { best.owner = i + 1; best.troops = 30; spots.push(best); }
+    }
+    selected = -1; over = false; hover = -1;
+    document.getElementById("overlay").classList.remove("show");
+    updateHud();
+  }
+
+  function neighborsOf(p) { return [...p.adj]; }
+
+  function attack(from, to) {
+    const A = prov[from], B = prov[to];
+    if (!A || !B || A.owner === B.owner || A.troops <= 1) return;
+    const force = Math.floor(A.troops * 0.6);
+    if (force <= 0) return;
+    A.troops -= force;
+    if (force > B.troops) {
+      const left = force - B.troops;
+      B.owner = A.owner; B.troops = left;
+    } else {
+      B.troops -= force;
+    }
+    checkEnd();
+    updateHud();
+  }
+
+  function botTurn() {
+    for (const pl of players) {
+      if (pl.id === 1 || !pl.alive) continue;
+      const own = prov.filter(p => p.owner === pl.id && p.troops > 8);
+      if (!own.length) continue;
+      own.sort((a, b) => b.troops - a.troops);
+      const src = own[Math.floor(rnd() * Math.min(3, own.length))];
+      const targets = neighborsOf(src).map(i => prov[i]).filter(p => p.owner !== pl.id);
+      if (!targets.length) continue;
+      targets.sort((a, b) => a.troops - b.troops);
+      if (src.troops > targets[0].troops + 2 || rnd() < 0.25) attack(src.id, targets[0].id);
+    }
+  }
+
+  function grow(dt) {
+    for (const p of prov) {
+      if (p.owner === NEUTRAL) continue;
+      p.troops = Math.min(400, p.troops + dt * 1.4);
+    }
+  }
+
+  function checkEnd() {
+    const alive = new Set(prov.map(p => p.owner).filter(o => o !== NEUTRAL));
+    const youAlive = prov.some(p => p.owner === 1);
+    players.forEach(pl => pl.alive = alive.has(pl.id));
+    if (!youAlive) return finish(false);
+    if (alive.size === 1 && alive.has(1)) return finish(true);
+  }
+
+  function finish(win) {
+    over = true;
+    document.getElementById("ovTitle").textContent = win ? "Victoire" : "Défaite";
+    document.getElementById("ovText").textContent = win
+      ? "Tu contrôles tout le territoire."
+      : "Tes provinces sont tombées. Retente ta chance.";
+    document.getElementById("overlay").classList.add("show");
+  }
+
+  function updateHud() {
+    const mine = prov.filter(p => p.owner === 1);
+    document.getElementById("sYou").textContent = mine.length;
+    document.getElementById("sProv").textContent = prov.length;
+    document.getElementById("sArmy").textContent = Math.round(mine.reduce((a, p) => a + p.troops, 0));
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    // mer
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#0b1a30"); g.addColorStop(1, "#08111f");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        const id = cells[y * COLS + x];
+        if (id < 0) continue;
+        const p = prov[id];
+        ctx.fillStyle = COLORS[p.owner];
+        ctx.fillRect(x * CELL, y * CELL, CELL + 0.5, CELL + 0.5);
+      }
+    }
+    // frontières de provinces
+    ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 1;
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        const a = cells[y * COLS + x];
+        if (a < 0) continue;
+        if (x + 1 < COLS) { const b = cells[y * COLS + x + 1]; if (b !== a) { ctx.beginPath(); ctx.moveTo((x + 1) * CELL, y * CELL); ctx.lineTo((x + 1) * CELL, (y + 1) * CELL); ctx.stroke(); } }
+        if (y + 1 < ROWS) { const b = cells[(y + 1) * COLS + x]; if (b !== a) { ctx.beginPath(); ctx.moveTo(x * CELL, (y + 1) * CELL); ctx.lineTo((x + 1) * CELL, (y + 1) * CELL); ctx.stroke(); } }
+      }
+    }
+    // effectifs
+    ctx.font = "600 11px system-ui, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (const p of prov) {
+      if (!p.n) continue;
+      const x = p.cx * CELL + CELL / 2, y = p.cy * CELL + CELL / 2;
+      ctx.fillStyle = "rgba(0,0,0,.55)";
+      ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = p.owner === NEUTRAL ? "#c7d2e5" : "#fff";
+      ctx.fillText(Math.round(p.troops), x, y + 0.5);
+    }
+    // sélection
+    if (selected >= 0 && prov[selected]) {
+      const p = prov[selected];
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(p.cx * CELL + CELL / 2, p.cy * CELL + CELL / 2, 15, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 1.5;
+      for (const i of neighborsOf(p)) {
+        const q = prov[i];
+        ctx.beginPath(); ctx.arc(q.cx * CELL + CELL / 2, q.cy * CELL + CELL / 2, 8, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+  }
+
+  function pointToProv(x, y) {
+    const c = Math.floor(x / CELL), r = Math.floor(y / CELL);
+    if (c < 0 || r < 0 || c >= COLS || r >= ROWS) return -1;
+    return cells[r * COLS + c];
+  }
+
+  cv.addEventListener("pointermove", e => {
+    const rect = cv.getBoundingClientRect();
+    hover = pointToProv((e.clientX - rect.left) * (W / rect.width), (e.clientY - rect.top) * (H / rect.height));
+  });
+
+  cv.addEventListener("pointerdown", e => {
+    if (over) return;
+    const rect = cv.getBoundingClientRect();
+    const id = pointToProv((e.clientX - rect.left) * (W / rect.width), (e.clientY - rect.top) * (H / rect.height));
+    if (id < 0) return;
+    const p = prov[id];
+    if (p.owner === 1) { selected = id; return; }
+    if (selected >= 0 && prov[selected].adj.has(id)) { attack(selected, id); selected = -1; }
+  });
+
+  function loop(t) {
+    const dt = Math.min(0.05, (t - lastTime) / 1000 || 0);
+    lastTime = t;
+    if (!over) {
+      acc += dt * speed;
+      botAcc += dt * speed;
+      grow(acc); acc = 0;
+      if (botAcc > 0.9) { botAcc = 0; botTurn(); }
+      updateHud();
+    }
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  document.getElementById("restart").onclick = () => { buildMap(); };
+  document.getElementById("ovBtn").onclick = () => { buildMap(); };
+  document.querySelectorAll(".sp").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".sp").forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+    speed = Number(b.dataset.sp);
+  });
+
+  buildMap();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
