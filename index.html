@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#05070e">
 <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('hub.theme')||'dark')}catch(e){}</script>
-<title>Projets â Gabriel</title>
-<meta name="description" content="Le hub des projets de Gabriel : jeux, outils et expÃ©riences web.">
+<title>Projets Ã¢ÂÂ Gabriel</title>
+<meta name="description" content="Le hub des projets de Gabriel : jeux, outils et expÃÂ©riences web.">
 <style>
   :root{
     --bg:#05070e; --txt:#f4f7ff; --muted:#aab4d0;
@@ -83,7 +83,7 @@ html[data-theme="light"] .body h2{color:#0b1226}
       inset 0 -1px 0 rgba(255,255,255,.14),
       inset 0 0 70px rgba(255,255,255,.06);
   }
-  /* liserÃ© supÃ©rieur */
+  /* liserÃÂ© supÃÂ©rieur */
   .glass::before{
     content:"";position:absolute;left:6%;right:6%;top:0;height:1px;z-index:6;
     background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);pointer-events:none;
@@ -194,7 +194,7 @@ html[data-theme="light"] .body h2{color:#0b1226}
 <div class="liquid"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 <div class="grain"></div>
 
-<button id="theme" class="theme-btn" type="button" aria-label="Basculer mode jour / nuit">☀︎</button>
+<button id="theme" class="theme-btn" type="button" aria-label="Basculer mode jour / nuit">âï¸</button>
 <div class="wrap">
   <span class="eyebrow glass"><span class="dot"></span>Hub des projets</span>
   <h1>Des choses que j'ai construites.</h1>
@@ -235,9 +235,23 @@ var QUIZ_ICON = '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
 
 var PROJECTS = [
   {
+    title: 'Front',
+    tag: 'Jeu de conqu&ecirc;te',
+    description: 'Carte en provinces, arm&eacute;es qui grossissent, quatre camps. Un seul fichier HTML, jouable en un clic.',
+    url: 'https://gmo657.github.io/front/',
+    repo: 'https://github.com/Gmo657/Gmo657.github.io',
+    art: 'art-rift',
+    icon: '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
+  '<rect x="8" y="8" width="20" height="20" rx="3" fill="currentColor" opacity=".9"/>' +
+  '<rect x="36" y="8" width="20" height="20" rx="3" fill="currentColor" opacity=".55"/>' +
+  '<rect x="8" y="36" width="20" height="20" rx="3" fill="currentColor" opacity=".55"/>' +
+  '<rect x="36" y="36" width="20" height="20" rx="3" fill="currentColor" opacity=".35"/></svg>',
+    date: '2026-12-10'
+  },
+  {
     title: 'Quiz Conjugaison',
     tag: 'Entra&icirc;nement',
-    description: 'Soixante verbes et dix-sept temps&nbsp;: les temps courants, le pass&eacute; simple, les temps compos&eacute;s, l&rsquo;imp&eacute;ratif, les subjonctifs pass&eacute;, imparfait et plus-que-parfait, le pass&eacute; ant&eacute;rieur, le futur intérieur et le pass&eacute; r&eacute;cent. Saisie libre ou choix multiple, correction imm&eacute;diate et score final.',
+    description: 'Soixante verbes et dix-sept temps&nbsp;: les temps courants, le pass&eacute; simple, les temps compos&eacute;s, l&rsquo;imp&eacute;ratif, les subjonctifs pass&eacute;, imparfait et plus-que-parfait, le pass&eacute; ant&eacute;rieur, le futur intÃ©rieur et le pass&eacute; r&eacute;cent. Saisie libre ou choix multiple, correction imm&eacute;diate et score final.',
     url: 'https://gmo657.github.io/quiz/',
     repo: 'https://github.com/Gmo657/quiz-conjugaison',
     art: 'art-quiz',
@@ -347,7 +361,7 @@ render();
   function setTheme(t){
     document.documentElement.setAttribute('data-theme', t);
     try{ localStorage.setItem('hub.theme', t); }catch(e){}
-    b.textContent = t === 'light' ? '☾' : '☀︎';
+    b.textContent = t === 'light' ? 'â¾' : 'âï¸';
     b.setAttribute('aria-label', t === 'light' ? 'Passer en mode nuit' : 'Passer en mode jour');
     var m = document.querySelector('meta[name=theme-color]');
     if(m) m.setAttribute('content', t === 'light' ? '#eef3ff' : '#05070e');
