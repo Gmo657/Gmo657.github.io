@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070912">
+<title>Projets — Gabriel</title>
+<meta name="description" content="Le hub des projets de Gabriel : jeux, outils et expériences web.">
+<style>
+  :root{
+    --bg:#070912; --card:#0d1120; --line:rgba(255,255,255,.08);
+    --txt:#eef1ff; --muted:#8b93b8; --accent:#28f0c8; --accent2:#ff3d81;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;min-height:100vh;background:var(--bg);color:var(--txt);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  .glow{position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(900px 520px at 12% -8%, rgba(40,240,200,.16), transparent 60%),
+      radial-gradient(800px 520px at 90% 8%, rgba(255,61,129,.13), transparent 62%),
+      radial-gradient(700px 500px at 50% 110%, rgba(90,110,255,.12), transparent 60%);
+  }
+  .wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:64px 24px 80px}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:9px;font-size:11px;letter-spacing:.24em;
+    text-transform:uppercase;color:var(--accent);border:1px solid rgba(40,240,200,.28);
+    background:rgba(40,240,200,.07);padding:8px 14px;border-radius:999px;
+  }
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+  h1{
+    margin:22px 0 10px;font-size:clamp(34px,7vw,62px);line-height:1.04;letter-spacing:-.03em;font-weight:800;
+    background:linear-gradient(120deg,#ffffff 20%,#a9fff0 55%,#ff9ec0 92%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .sub{max-width:560px;color:var(--muted);font-size:clamp(14px,2.1vw,16px);line-height:1.7;margin:0}
+  .meta{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin-top:26px;
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .meta b{color:var(--txt)}
+  .sep{width:1px;height:14px;background:var(--line)}
+  .grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));margin-top:52px}
+  .card{
+    position:relative;display:flex;flex-direction:column;text-decoration:none;color:inherit;
+    background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));
+    border:1px solid var(--line);border-radius:22px;overflow:hidden;
+    transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+  }
+  .card:hover{transform:translateY(-4px);border-color:rgba(40,240,200,.35);
+    box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(40,240,200,.18)}
+  .art{position:relative;height:150px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .art::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 120%,rgba(0,0,0,.5),transparent 65%)}
+  .art svg{width:78px;height:78px;position:relative;z-index:1;filter:drop-shadow(0 0 18px currentColor)}
+  .art-snake{background:linear-gradient(135deg,#07231f,#0c1b38 55%,#1b0b26);color:#28f0c8}
+  .art-snake::before{content:"";position:absolute;inset:0;
+    background-image:linear-gradient(rgba(40,240,200,.10) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(40,240,200,.10) 1px,transparent 1px);
+    background-size:26px 26px;mask-image:radial-gradient(circle at 50% 50%,#000,transparent 75%);
+    -webkit-mask-image:radial-gradient(circle at 50% 50%,#000,transparent 75%)}
+  .body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  h2{margin:0;font-size:18px;letter-spacing:-.01em}
+  .tag{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);
+    border:1px solid rgba(40,240,200,.25);background:rgba(40,240,200,.07);
+    padding:5px 9px;border-radius:999px;white-space:nowrap}
+  .body p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.65}
+  .cta{margin-top:auto;padding-top:8px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--accent);display:inline-flex;align-items:center;gap:8px}
+  .card:hover .cta{gap:14px}
+  .empty{grid-column:1/-1;border:1px dashed var(--line);border-radius:22px;padding:40px;
+    text-align:center;color:var(--muted);font-size:14px}
+  footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);display:flex;
+    flex-wrap:wrap;gap:12px;justify-content:space-between;color:#5f6788;font-size:12px}
+  footer a{color:var(--muted);text-decoration:none}
+  footer a:hover{color:var(--accent)}
+  @media (max-width:560px){.wrap{padding:44px 18px 60px}.art{height:128px}}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<div class="wrap">
+  <span class="eyebrow"><span class="dot"></span>Hub des projets</span>
+  <h1>Des choses que j'ai construites.</h1>
+  <p class="sub">Jeux, outils et petites exp&eacute;riences web, en ligne et jouables directement dans le navigateur. Chaque nouveau projet vient s'ajouter ici.</p>
+
+  <div class="meta">
+    <span><b id="count">0</b> projet</span>
+    <span class="sep"></span>
+    <span>Mis &agrave; jour le <b id="updated">&mdash;</b></span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    <span>Construit avec Twin &middot; h&eacute;berg&eacute; sur GitHub Pages</span>
+    <a href="https://github.com/Gmo657" target="_blank" rel="noopener">github.com/Gmo657 &rarr;</a>
+  </footer>
+</div>
+
+<script>
+var SNAKE_ICON = '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
+  '<path d="M11 47h17a8 8 0 0 0 0-16h-6a8 8 0 0 1 0-16h20" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>' +
+  '<circle cx="44" cy="43" r="2.6" fill="#04120f"/></svg>';
+
+/* Pour ajouter un projet : copier un bloc de la liste. */
+var PROJECTS = [
+  {
+    title: 'Neon Snake',
+    tag: 'Jeu',
+    description: 'Serpent n&eacute;on avec combos, orbes dor&eacute;es &agrave; attraper avant expiration, trois niveaux de vitesse et effets sonores. Clavier ou tactile.',
+    url: 'https://gmo657.github.io/neon-snake/',
+    repo: 'https://github.com/Gmo657/neon-snake',
+    art: 'art-snake',
+    icon: SNAKE_ICON,
+    date: '2026-12-10'
+  }
+];
+
+function el(tag, cls, html) {
+  var d = document.createElement(tag);
+  if (cls) d.className = cls;
+  if (html !== undefined) d.innerHTML = html;
+  return d;
+}
+
+function render() {
+  var grid = document.getElementById('grid');
+  grid.innerHTML = '';
+
+  if (!PROJECTS.length) {
+    grid.appendChild(el('div', 'empty', 'Aucun projet pour le moment.'));
+  }
+
+  PROJECTS.forEach(function (p) {
+    var a = document.createElement('a');
+    a.className = 'card';
+    a.href = p.url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+
+    var art = el('div', 'art ' + (p.art || ''));
+    art.innerHTML = p.icon || '';
+
+    var body = el('div', 'body');
+    var row = el('div', 'row');
+    row.appendChild(el('h2', '', p.title));
+    row.appendChild(el('span', 'tag', p.tag));
+    body.appendChild(row);
+    body.appendChild(el('p', '', p.description));
+    body.appendChild(el('span', 'cta', 'Ouvrir &rarr;'));
+
+    a.appendChild(art);
+    a.appendChild(body);
+    grid.appendChild(a);
+  });
+
+  document.getElementById('count').textContent = String(PROJECTS.length);
+
+  var dates = PROJECTS.map(function (p) { return p.date; }).filter(Boolean).sort();
+  var last = dates[dates.length - 1];
+  if (last) {
+    var d = new Date(last + 'T12:00:00');
+    document.getElementById('updated').textContent = d.toLocaleDateString('fr-CH', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+}
+
+render();
+</script>
+</body>
+</html>
