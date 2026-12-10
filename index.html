@@ -4,14 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#05070e">
-<title>Projets — Gabriel</title>
-<meta name="description" content="Le hub des projets de Gabriel : jeux, outils et expériences web.">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('hub.theme')||'dark')}catch(e){}</script>
+<title>Projets â Gabriel</title>
+<meta name="description" content="Le hub des projets de Gabriel : jeux, outils et expÃ©riences web.">
 <style>
   :root{
     --bg:#05070e; --txt:#f4f7ff; --muted:#aab4d0;
     --accent:#28f0c8; --accent2:#ff3d81; --gold:#ffd166;
     --noise:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='.55'/></svg>");
   }
+  html[data-theme="light"]{
+    --bg:#eef3ff; --txt:#0a1226; --muted:#4a5776;
+    color-scheme:light;
+  }
+  html[data-theme="light"] .liquid{opacity:.34}
+  html[data-theme="light"] .grain{opacity:.015}
+  html[data-theme="light"] .glass{
+    background:linear-gradient(155deg,rgba(255,255,255,.94),rgba(255,255,255,.76) 34%,rgba(255,255,255,.66) 62%,rgba(255,255,255,.92));
+    border-color:rgba(12,22,44,.12);
+    box-shadow:0 22px 55px rgba(30,50,90,.16), inset 0 1px 0 rgba(255,255,255,.95);
+  }
+  html[data-theme="light"] .glass::after{display:none}
+  html[data-theme="light"] .sheen{opacity:.16}
+  html[data-theme="light"] h1{background:linear-gradient(112deg,#0b1226 12%,#0f766e 48%,#be185d 88%);-webkit-background-clip:text;background-clip:text}
+  html[data-theme="light"] .sub{color:#3d4a68}
+  html[data-theme="light"] .eyebrow{color:#0f2a26}
+  html[data-theme="light"] .meta span{color:#25314e}
+  html[data-theme="light"] .meta b{color:#0a1226}
+  html[data-theme="light"] footer{color:#4a5776}
+  .theme-btn{position:fixed; top:16px; right:16px; z-index:50; width:46px; height:46px; border-radius:50%;
+    border:1px solid rgba(255,255,255,.28); background:rgba(10,14,26,.35); color:#eaf0ff; font-size:19px;
+    cursor:pointer; display:grid; place-items:center; backdrop-filter:blur(14px); -webkit-tap-highlight-color:transparent}
+  html[data-theme="light"] .theme-btn{background:rgba(255,255,255,.85); color:#0a1226; border-color:rgba(12,22,44,.15)}
+  .theme-btn:active{transform:scale(.96)}
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
@@ -52,7 +77,7 @@
       inset 0 -1px 0 rgba(255,255,255,.14),
       inset 0 0 70px rgba(255,255,255,.06);
   }
-  /* liseré supérieur */
+  /* liserÃ© supÃ©rieur */
   .glass::before{
     content:"";position:absolute;left:6%;right:6%;top:0;height:1px;z-index:6;
     background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);pointer-events:none;
@@ -163,6 +188,7 @@
 <div class="liquid"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 <div class="grain"></div>
 
+<button id="theme" class="theme-btn" type="button" aria-label="Basculer mode jour / nuit">☀︎</button>
 <div class="wrap">
   <span class="eyebrow glass"><span class="dot"></span>Hub des projets</span>
   <h1>Des choses que j'ai construites.</h1>
@@ -176,6 +202,7 @@
   <div class="grid" id="grid"></div>
 
   <footer>
+    <span class="credit">Cr&eacute;&eacute; par Gabriel &middot; 10 d&eacute;cembre 2026</span>
     <span>Projet personnel &middot; h&eacute;berg&eacute; sur GitHub Pages</span>
     <a href="https://github.com/Gmo657" target="_blank" rel="noopener">github.com/Gmo657 &rarr;</a>
   </footer>
@@ -307,6 +334,21 @@ function render() {
 }
 
 render();
+</script>
+<script>
+(function(){
+  var b = document.getElementById('theme');
+  function setTheme(t){
+    document.documentElement.setAttribute('data-theme', t);
+    try{ localStorage.setItem('hub.theme', t); }catch(e){}
+    b.textContent = t === 'light' ? '☾' : '☀︎';
+    b.setAttribute('aria-label', t === 'light' ? 'Passer en mode nuit' : 'Passer en mode jour');
+    var m = document.querySelector('meta[name=theme-color]');
+    if(m) m.setAttribute('content', t === 'light' ? '#eef3ff' : '#05070e');
+  }
+  setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+  b.onclick = function(){ setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'); };
+})();
 </script>
 </body>
 </html>
