@@ -748,12 +748,13 @@ function sound(kind){
 var endAcc=0, hintTimer=null;
 
 function standings(){
-  var c=new Array(MAXP+1).fill(0), t=new Array(MAXP+1).fill(0);
+  var c=new Array(MAXP+1).fill(0), t=new Array(MAXP+1).fill(0), land=0;
   for(var i=0;i<provs.length;i++){
+    land+=provs[i].cells;
     var o=own[i];
-    if(o){c[o]++;t[o]+=trp[i];}
+    if(o){c[o]+=provs[i].cells;t[o]+=trp[i];}
   }
-  return {c:c,t:t,total:provs.length};
+  return {c:c,t:t,total:land,land:land};
 }
 function leaderSlot(){
   var st=standings(), best=0, bc=-1;
@@ -765,6 +766,64 @@ function hasLand(slot){
   return false;
 }
 
+function rebuildProvs(){
+  var old=provs, seen={}, ids=[], i, k;
+  for(i=0;i<cells.length;i++){
+    var cid=cells[i];
+    if(cid<0)continue;
+    if(!seen[cid]){seen[cid]=1;ids.push(cid);}
+  }
+  ids.sort(function(a,b){return a-b;});
+  var map={};
+  for(k=0;k<ids.length;k++)map[ids[k]]=k;
+  for(i=0;i<cells.length;i++){var cv=cells[i];if(cv>=0)cells[i]=map[cv];}
+  var np=[];
+  for(k=0;k<ids.length;k++){
+    var src=old[ids[k]];
+    np.push({id:k,name:src.name,cells:0,sx:0,sy:0,cx:0,cy:0,adj:[],maxT:0,tone:src.tone,grow:src.grow});
+  }
+  for(var y=0;y<ROWS;y++)for(var x=0;x<COLS;x++){
+    var pid=cells[y*COLS+x];
+    if(pid<0)continue;
+    var pr=np[pid];
+    pr.cells++;pr.sx+=x+0.5;pr.sy+=y+0.5;
+  }
+  var sets=np.map(function(){return {};});
+  for(var y2=0;y2<ROWS;y2++)for(var x2=0;x2<COLS;x2++){
+    var a=cells[y2*COLS+x2];
+    if(a<0)continue;
+    if(x2+1<COLS){var b=cells[y2*COLS+x2+1];if(b>=0&&b!==a){sets[a][b]=1;sets[b][a]=1;}}
+    if(y2+1<ROWS){var b2=cells[(y2+1)*COLS+x2];if(b2>=0&&b2!==a){sets[a][b2]=1;sets[b2][a]=1;}}
+  }
+  var no=new Uint8Array(np.length), nt=new Float32Array(np.length);
+  for(k=0;k<np.length;k++){
+    var p2=np[k], oid=ids[k];
+    p2.cx=p2.cells?p2.sx/p2.cells*CELL:0;
+    p2.cy=p2.cells?p2.sy/p2.cells*CELL:0;
+    p2.adj=Object.keys(sets[k]).map(Number);
+    p2.maxT=46+p2.adj.length*12;
+    no[k]=own[oid]||0;
+    nt[k]=trp[oid]||0;
+  }
+  if(selected>=0&&map[selected]!==undefined)selected=map[selected];else selected=-1;
+  if(hoverId>=0&&map[hoverId]===undefined)hoverId=-1;
+  provs=np;own=no;trp=nt;
+  dirty=true;
+  updateHud();
+}
+function mergeProvince(target,absorber){
+  if(target===absorber||target<0||absorber<0)return false;
+  if(!provs[target]||!provs[absorber])return false;
+  for(var i=0;i<cells.length;i++)if(cells[i]===target)cells[i]=absorber;
+  rebuildProvs();
+  return true;
+}
+function applyMerge(a,b){
+  if(a===b||a<0||b<0)return;
+  if(!provs[a]||!provs[b])return;
+  for(var i=0;i<cells.length;i++)if(cells[i]===a)cells[i]=b;
+  rebuildProvs();
+}
 function doAttack(from,to,r,bySlot,remote){
   if(to<0||!provs[to])return false;
   if(own[to]===bySlot)return false;
@@ -779,26 +838,30 @@ function doAttack(from,to,r,bySlot,remote){
     srcs.push([src,f]);total+=f;
   }
   if(!srcs.length||total<1)return false;
+  var targetName=provs[to].name;
   for(j=0;j<srcs.length;j++)trp[srcs[j][0]]-=srcs[j][1];
   var atk=total*(0.9+Math.random()*0.2);
   var def=trp[to]*(0.98+Math.random()*0.08);
-  var cap=false;
-  if(atk>def){
-    own[to]=bySlot;
-    trp[to]=Math.min(500,Math.max(1,(atk-def)*0.85));
-    cap=true;
-  }else{
-    trp[to]=Math.max(0,def-atk*0.85);
-  }
-  dirty=true;
+  var cap=atk>def;
   for(j=0;j<srcs.length&&j<3;j++)pushFx(srcs[j][0],to,cap&&j===0);
-  if(bySlot===mySlot)sound(cap?'cap':'atk');
   if(isHost&&mode==='host'){
     for(j=0;j<srcs.length&&j<3;j++)broadcast({t:'fx',f:srcs[j][0],to:to,cap:cap&&j===0});
   }
+  if(cap){
+    var best=srcs[0];
+    for(j=1;j<srcs.length;j++)if(srcs[j][1]>best[1])best=srcs[j];
+    var absorber=best[0];
+    if(isHost&&mode==='host')broadcast({t:'mg',a:to,b:absorber});
+    trp[absorber]=Math.min(600,trp[absorber]+Math.max(1,(atk-def)*0.85));
+    mergeProvince(to,absorber);
+  }else{
+    trp[to]=Math.max(0,def-atk*0.85);
+    dirty=true;
+  }
+  if(bySlot===mySlot)sound(cap?'cap':'atk');
   checkEnd();
   if(bySlot===mySlot){
-    if(cap)flashHint('Province prise : '+provs[to].name);
+    if(cap)flashHint('Province prise et rattachée : '+targetName);
     updateHud();
   }
   return true;
@@ -856,7 +919,7 @@ function simulate(dt){
 
 function checkEnd(){
   if(!started||over)return;
-  var st=standings(), total=provs.length;
+  var st=standings(), total=st.land||1;
   var alive=0,last=0;
   for(var s=1;s<=MAXP;s++)if(st.c[s]>0){alive++;last=s;}
   if(alive===0)return;
@@ -946,7 +1009,7 @@ function showMenu(){
     '<ul class="rules">'+
       '<li><i>◆</i><span>Touche une province ennemie voisine : toutes tes provinces frontalières attaquent ensemble.</span></li>'+
       '<li><i>◆</i><span>Le curseur règle la part envoyée par chaque province frontalière.</span></li>'+
-      '<li><i>◆</i><span>Contrôle 60 % des provinces pour gagner la partie.</span></li>'+
+      '<li><i>◆</i><span>Contrôle 58 % du territoire pour gagner la partie.</span></li>'+
     '</ul>'
   );
   $('mSolo').onclick=function(){readName();startSolo();};
@@ -964,7 +1027,7 @@ function showPauseMenu(){
   var w=(mode==='solo')?'Partie solo':(mode==='host'?'Tu héberges la partie':'Partie en ligne');
   openOverlay(
     '<div class="eyebrow">PAUSE</div><h2>'+esc(w)+'</h2>'+
-    '<p class="sub">'+esc(fmtTime(gameTime))+' de jeu · '+pct(standings().c[mySlot]||0,provs.length||1)+' % du territoire</p>'+
+    '<p class="sub">'+esc(fmtTime(gameTime))+' de jeu · '+pct(standings().c[mySlot]||0,standings().land||1)+' % du territoire</p>'+
     '<button class="primary" id="pmResume">Reprendre</button>'+
     (isHost?'<button id="pmNew">Nouvelle partie</button>':'')+
     '<button id="pmQuit">Quitter</button>'
@@ -1022,7 +1085,7 @@ function showGuestLobby(){
 function endGame(w,local){
   if(over)return;
   over=true;winner=w;paused=false;
-  var st=standings(), total=provs.length||1;
+  var st=standings(), total=st.land||1;
   var rows=[];
   for(var i=0;i<players.length;i++){
     var p=players[i];
@@ -1218,6 +1281,8 @@ function onHostData(d){
     closeOverlay();updateHud();
   }else if(d.t==='s'){
     applyState(d);
+  }else if(d.t==='mg'){
+    applyMerge(d.a|0,d.b|0);
   }else if(d.t==='fx'){
     pushFx(d.f|0,d.to|0,d.cap);
     sound(d.cap?'cap':'atk');
