@@ -194,7 +194,7 @@ html[data-theme="light"] .body h2{color:#0b1226}
 <div class="liquid"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 <div class="grain"></div>
 
-<button id="theme" class="theme-btn" type="button" aria-label="Basculer mode jour / nuit">Ã¢ÂÂÃ¯Â¸Â</button>
+<button id="theme" class="theme-btn" type="button" aria-label="Basculer mode jour / nuit">&#9728;&#65039;</button>
 <div class="wrap">
   <span class="eyebrow glass"><span class="dot"></span>Hub des projets</span>
   <h1>Des choses que j'ai construites.</h1>
@@ -361,7 +361,7 @@ render();
   function setTheme(t){
     document.documentElement.setAttribute('data-theme', t);
     try{ localStorage.setItem('hub.theme', t); }catch(e){}
-    b.textContent = t === 'light' ? 'Ã¢ÂÂ¾' : 'Ã¢ÂÂÃ¯Â¸Â';
+    b.textContent = t === 'light' ? '\uD83C\uDF19' : '\u2600\uFE0F';
     b.setAttribute('aria-label', t === 'light' ? 'Passer en mode nuit' : 'Passer en mode jour');
     var m = document.querySelector('meta[name=theme-color]');
     if(m) m.setAttribute('content', t === 'light' ? '#eef3ff' : '#05070e');
