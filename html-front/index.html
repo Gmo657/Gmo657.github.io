@@ -396,7 +396,7 @@ function buildWorld(s){
   for(var sj=0;sj<spots.length;sj++){own[spots[sj]]=sj+1;trp[spots[sj]]=52;}
 
   gameTime=0;over=false;winner=0;selected=-1;hoverId=-1;
-  fxList=[];flashes=[];boats=[];botAcc=0;botBoatAt=0;dirty=true;
+  fxList=[];flashes=[];boats=[];botAcc=0;botBoatCd=[0,0,0,0,0];dirty=true;
   buildBaseLayer();
   drawProvLayer();
   if(!userZoomed)fitView();
@@ -932,7 +932,7 @@ function applyMerge(a,b){
   }
 }
 /* ---------- bateaux ---------- */
-var BOAT_SPEED=10, BOAT_MAX=150;
+var BOAT_SPEED=10, BOAT_MAX=150, BOAT_CAP=42;
 function coastPoint(pid,tx,ty){
   var c=provs[pid]?provs[pid].coast:[], best=-1, bd=1e18;
   for(var i=0;i<c.length;i++){
@@ -995,6 +995,7 @@ function sendBoat(from,to,r,bySlot,remote){
   r=clamp(Number(r)||0.6,0.05,1);
   var f=Math.floor(trp[from]*r);
   if(f<8)return false;
+  if(f>BOAT_CAP)f=BOAT_CAP;
   if(f>=trp[from])f=trp[from]-1;
   trp[from]-=f;
   var pts=path.map(function(q){return {x:(q%COLS+0.5)*CELL,y:(((q/COLS)|0)+0.5)*CELL};});
@@ -1020,7 +1021,7 @@ function landBoat(b){
   var to=b.target;
   if(!provs[to])return;
   if(own[to]===b.slot){trp[to]=Math.min(500,trp[to]+b.tp);dirty=true;return;}
-  var atk=b.tp*(0.9+Math.random()*0.2);
+  var atk=b.tp*(0.82+Math.random()*0.12);
   var def=trp[to]*(0.98+Math.random()*0.08);
   var cap=atk>def;
   flashes.push({x:provs[to].cx,y:provs[to].cy,t0:performance.now()});
@@ -1056,14 +1057,14 @@ function updateBoats(g){
   }
 }
 function botBoat(slot){
-  if(gameTime<botBoatAt)return;
-  botBoatAt=gameTime+9;
+  if(gameTime<botBoatCd[slot])return;
+  botBoatCd[slot]=gameTime+5;
   var cands=[];
   for(var to=0;to<provs.length;to++){
     if(own[to]===slot||!provs[to].coast.length||trp[to]>60)continue;
     var bd=1e18;
     for(var i=0;i<provs.length;i++){
-      if(own[i]!==slot||trp[i]<22||!provs[i].coast.length)continue;
+      if(own[i]!==slot||trp[i]<18||!provs[i].coast.length)continue;
       var d=Math.hypot(provs[i].cx-provs[to].cx,provs[i].cy-provs[to].cy);
       if(d<bd)bd=d;
     }
@@ -1072,10 +1073,10 @@ function botBoat(slot){
   cands.sort(function(a,b){return a.d-b.d;});
   for(var k=0;k<cands.length&&k<5;k++){
     var src=bestBoatSourceFor(slot,cands[k].to);
-    if(src>=0&&trp[src]>trp[cands[k].to]*1.1){sendBoat(src,cands[k].to,0.75,slot,false);return;}
+    if(src>=0&&trp[src]>trp[cands[k].to]*1.05){sendBoat(src,cands[k].to,0.55,slot,false);return;}
   }
 }
-var botBoatAt=0;
+var botBoatCd=[0,0,0,0,0];
 
 function touchPair(slot){
   for(var y=0;y<ROWS;y++)for(var x=0;x<COLS;x++){
@@ -1175,7 +1176,7 @@ function botAct(slot){
   }
   if(best&&bestScore>-35&&bestForce>bestNeed*1.06){
     doAttack(-1,best.to,0.62,slot,false);
-    if(Math.random()<0.22)botBoat(slot);
+    if(Math.random()<0.55)botBoat(slot);
   }else{
     botBoat(slot);
   }
