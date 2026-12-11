@@ -122,7 +122,8 @@ html[data-theme="light"] .body h2{color:#0b1226}
     padding:10px 15px;border-radius:999px}
   .meta b{color:#fff;letter-spacing:.04em}
 
-  .grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));margin-top:48px;align-items:start;perspective:1200px}
+  .sectitle{grid-column:1/-1;margin:10px 0 -6px;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted,#8b9dbb);font-weight:600}
+.grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));margin-top:48px;align-items:start;perspective:1200px}
   .card{
     display:flex;flex-direction:column;text-decoration:none;color:inherit;border-radius:28px;
     transform-style:preserve-3d;
@@ -234,9 +235,33 @@ var QUIZ_ICON = '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
   '<path d="M21 24h22M21 33h22M21 42h13" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".75"/>' +
   '<path d="M43 46l4-4 4 4-4 4z" fill="currentColor" opacity=".95"/></svg>';
 
+var GRID_ICON = '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
+  '<rect x="9" y="9" width="21" height="21" rx="4" fill="currentColor" opacity=".9"/>' +
+  '<rect x="34" y="9" width="21" height="21" rx="4" fill="currentColor" opacity=".5"/>' +
+  '<rect x="9" y="34" width="21" height="21" rx="4" fill="currentColor" opacity=".5"/>' +
+  '<rect x="34" y="34" width="21" height="21" rx="4" fill="currentColor" opacity=".28"/></svg>';
+
+var MEM_ICON = '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
+  '<rect x="10" y="14" width="24" height="34" rx="4" stroke="currentColor" stroke-width="3"/>' +
+  '<rect x="30" y="18" width="24" height="34" rx="4" fill="currentColor" opacity=".35"/>' +
+  '<circle cx="22" cy="31" r="5" fill="currentColor"/></svg>';
+
+var TAQ_ICON = '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
+  '<rect x="8" y="8" width="20" height="20" rx="3" fill="currentColor" opacity=".9"/>' +
+  '<rect x="36" y="8" width="20" height="20" rx="3" fill="currentColor" opacity=".55"/>' +
+  '<rect x="8" y="36" width="20" height="20" rx="3" fill="currentColor" opacity=".55"/>' +
+  '<rect x="36" y="36" width="20" height="20" rx="3" stroke="currentColor" stroke-width="3" opacity=".5"/></svg>';
+
+var CALC_ICON = '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
+  '<rect x="12" y="8" width="40" height="48" rx="6" stroke="currentColor" stroke-width="3"/>' +
+  '<path d="M20 20h24" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".5"/>' +
+  '<path d="M26 34v12M20 40h12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>' +
+  '<path d="M40 34v12M34 40h12" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".45"/></svg>';
+
 var PROJECTS = [
   {
     title: 'Front',
+    cat: 'Jeux',
     tag: 'Jeu de conqu&ecirc;te',
     description: 'Conquiers des provinces face &agrave; trois adversaires. Un seul fichier HTML, sur t&eacute;l&eacute;phone comme sur PC, avec parties en ligne par code.',
     url: 'https://gmo657.github.io/html-front/',
@@ -250,7 +275,52 @@ var PROJECTS = [
     date: '2026-12-10'
   },
   {
+    title: '2048',
+    cat: 'Puzzles',
+    tag: 'Puzzle',
+    description: 'Fais glisser les tuiles, fusionne les nombres identiques et atteins 2048. Score et record gard&eacute;s sur l&rsquo;appareil, clavier ou glissement du doigt.',
+    url: 'https://gmo657.github.io/petits-jeux/2048/',
+    repo: 'https://github.com/Gmo657/petits-jeux',
+    art: 'art-quiz',
+    icon: GRID_ICON,
+    date: '2026-12-11'
+  },
+  {
+    title: 'Memory',
+    cat: 'Puzzles',
+    tag: 'M&eacute;moire',
+    description: 'Retrouve les paires de symboles parmi trois tailles de grille. Compte les coups, chronom&egrave;tre la partie et garde ton meilleur r&eacute;sultat.',
+    url: 'https://gmo657.github.io/petits-jeux/memory/',
+    repo: 'https://github.com/Gmo657/petits-jeux',
+    art: 'art-rift',
+    icon: MEM_ICON,
+    date: '2026-12-11'
+  },
+  {
+    title: 'Taquin',
+    cat: 'Puzzles',
+    tag: 'Puzzle',
+    description: 'Remets les quinze nombres dans l&rsquo;ordre en glissant les cases voisines du trou. M&eacute;lange toujours r&eacute;soluble, coups et temps compt&eacute;s.',
+    url: 'https://gmo657.github.io/petits-jeux/taquin/',
+    repo: 'https://github.com/Gmo657/petits-jeux',
+    art: 'art-sky',
+    icon: TAQ_ICON,
+    date: '2026-12-11'
+  },
+  {
+    title: 'Calcul mental',
+    cat: 'Entra&icirc;nement',
+    tag: 'Entra&icirc;nement',
+    description: 'Soixante secondes pour encha&icirc;ner les op&eacute;rations, trois niveaux du plus simple au plus cors&eacute;, s&eacute;rie de bonnes r&eacute;ponses et record personnel.',
+    url: 'https://gmo657.github.io/petits-jeux/calcul/',
+    repo: 'https://github.com/Gmo657/petits-jeux',
+    art: 'art-quiz',
+    icon: CALC_ICON,
+    date: '2026-12-11'
+  },
+  {
     title: 'Quiz Conjugaison',
+    cat: 'Entra&icirc;nement',
     tag: 'Entra&icirc;nement',
     description: 'Soixante verbes et dix-sept temps&nbsp;: les temps courants, le pass&eacute; simple, les temps compos&eacute;s, l&rsquo;imp&eacute;ratif, les subjonctifs pass&eacute;, imparfait et plus-que-parfait, le pass&eacute; ant&eacute;rieur, le futur intérieur et le pass&eacute; r&eacute;cent. Saisie libre ou choix multiple, correction imm&eacute;diate et score final.',
     url: 'https://gmo657.github.io/quiz/',
@@ -261,6 +331,7 @@ var PROJECTS = [
   },
   {
     title: 'Neon Rift',
+    cat: 'Jeux 3D',
     tag: 'Jeu 3D',
     description: 'Ar&egrave;ne 3D de survie : vagues d\u2019ennemis, boss tous les cinq assauts, am&eacute;liorations &agrave; choisir, tir automatique et dash. Un score &agrave; battre, clavier ou tactile.',
     url: 'https://gmo657.github.io/neon-rift/',
@@ -271,6 +342,7 @@ var PROJECTS = [
   },
   {
     title: 'Sky Hopper 3D',
+    cat: 'Jeux 3D',
     tag: 'Jeu 3D',
     description: 'Plateforme 3D en trois mondes : plateformes arrondies et mobiles, cristaux lumineux, portail d&rsquo;arriv&eacute;e. Clavier et souris sur PC, joystick et bouton de saut sur t&eacute;l&eacute;phone.',
     url: 'https://gmo657.github.io/sky-hopper-3d/',
@@ -281,6 +353,7 @@ var PROJECTS = [
   },
   {
     title: 'Neon Snake',
+    cat: 'Jeux',
     tag: 'Jeu',
     description: 'Serpent n&eacute;on avec combos, orbes dor&eacute;es &agrave; attraper avant expiration, trois niveaux de vitesse et effets sonores. Clavier ou tactile.',
     url: 'https://gmo657.github.io/neon-snake/',
@@ -302,7 +375,17 @@ function render() {
   var grid = document.getElementById('grid');
   grid.innerHTML = '';
 
-  PROJECTS.forEach(function (p) {
+  var ORDER = ['Jeux','Jeux 3D','Puzzles','Entra&icirc;nement'];
+  var list = PROJECTS.slice().sort(function (a, b) {
+    var ia = ORDER.indexOf(a.cat || 'Jeux'), ib = ORDER.indexOf(b.cat || 'Jeux');
+    return ia - ib;
+  });
+  var currentCat = null;
+  list.forEach(function (p) {
+    if (p.cat !== currentCat) {
+      currentCat = p.cat;
+      grid.appendChild(el('h3', 'sectitle', p.cat));
+    }
     var a = document.createElement('a');
     a.className = 'card glass';
     a.href = p.url;
