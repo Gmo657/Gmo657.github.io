@@ -842,7 +842,7 @@ function simulate(dt){
     }
   }
   botAcc+=g;
-  if(botAcc>=1){
+  if(botAcc>=1.5){
     botAcc=0;
     for(i=0;i<players.length;i++){
       var pl=players[i];
@@ -910,7 +910,10 @@ function updateHud(){
   clockEl.textContent=fmtTime(gameTime);
 }
 
-function closeOverlay(){overlay.classList.remove('show');}
+function closeOverlay(){
+  overlay.classList.remove('show');
+  if(paused&&started&&!over){paused=false;syncSpeedButtons();updateHint();}
+}
 function openOverlay(html){card.innerHTML=html;overlay.classList.add('show');}
 
 function readName(){
@@ -957,6 +960,7 @@ function showMenu(){
 }
 
 function showPauseMenu(){
+  if(started&&!over){paused=true;syncSpeedButtons();updateHint();}
   var w=(mode==='solo')?'Partie solo':(mode==='host'?'Tu héberges la partie':'Partie en ligne');
   openOverlay(
     '<div class="eyebrow">PAUSE</div><h2>'+esc(w)+'</h2>'+
@@ -965,7 +969,7 @@ function showPauseMenu(){
     (isHost?'<button id="pmNew">Nouvelle partie</button>':'')+
     '<button id="pmQuit">Quitter</button>'
   );
-  $('pmResume').onclick=function(){closeOverlay();};
+  $('pmResume').onclick=function(){paused=false;syncSpeedButtons();updateHint();closeOverlay();};
   if($('pmNew'))$('pmNew').onclick=function(){if(mode==='host')startMatch();else startSolo();};
   $('pmQuit').onclick=goMenu;
 }
