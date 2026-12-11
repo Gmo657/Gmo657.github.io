@@ -1,479 +1,267 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#05070e">
-<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('hub.theme')||'dark')}catch(e){}</script>
-<title>Projets Ã¢ÂÂ Gabriel</title>
-<meta name="description" content="Le hub des projets de Gabriel : jeux, outils et expÃÂ©riences web.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070a12">
+<title>Jeux de Gabriel — projets, jeux et outils</title>
+<meta name="description" content="Les jeux et outils web de Gabriel : Neon Rift, Sky Hopper 3D, HTML Front, Neon Snake, Quiz Conjugaison et un banc d'essai comparatif.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23070a12'/><rect x='3' y='3' width='58' height='58' rx='12' fill='none' stroke='%237ef7d8' stroke-width='3'/><text x='32' y='46' font-family='Segoe UI,Arial,sans-serif' font-size='36' font-weight='700' fill='%237ef7d8' text-anchor='middle'>G</text></svg>">
 <style>
   :root{
-    --bg:#05070e; --txt:#f4f7ff; --muted:#aab4d0;
-    --accent:#28f0c8; --accent2:#ff3d81; --gold:#ffd166;
-    --noise:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='.55'/></svg>");
+    --bg:#070a12;--bg2:#0b1020;--panel:rgba(255,255,255,.055);--panel2:rgba(255,255,255,.09);
+    --line:rgba(255,255,255,.12);--text:#e9f0ff;--muted:#93a3c2;--accent:#7ef7d8;--accent2:#8ea2ff;
+    --shadow:0 18px 44px rgba(0,0,0,.45);
   }
   html[data-theme="light"]{
-    --bg:#eef3ff; --txt:#0a1226; --muted:#4a5776;
-    color-scheme:light;
+    --bg:#eef2f9;--bg2:#e3e9f5;--panel:rgba(255,255,255,.82);--panel2:#ffffff;--line:rgba(16,24,40,.12);
+    --text:#101828;--muted:#526080;--accent:#0f8f76;--accent2:#4356c9;--shadow:0 16px 36px rgba(16,24,40,.14);
   }
-  html[data-theme="light"] .liquid{opacity:.34}
-  html[data-theme="light"] .grain{opacity:.015}
-  html[data-theme="light"] .glass{
-    background:linear-gradient(155deg,rgba(255,255,255,.94),rgba(255,255,255,.76) 34%,rgba(255,255,255,.66) 62%,rgba(255,255,255,.92));
-    border-color:rgba(12,22,44,.12);
-    box-shadow:0 22px 55px rgba(30,50,90,.16), inset 0 1px 0 rgba(255,255,255,.95);
-  }
-  html[data-theme="light"] .glass::after{display:none}
-  html[data-theme="light"] .sheen{opacity:.16}
-  html[data-theme="light"] h1{background:linear-gradient(112deg,#0b1226 12%,#0f766e 48%,#be185d 88%);-webkit-background-clip:text;background-clip:text}
-  html[data-theme="light"] .sub{color:#3d4a68}
-  html[data-theme="light"] .eyebrow{color:#0f2a26}
-  html[data-theme="light"] .meta span{color:#25314e}
-  html[data-theme="light"] .meta b{color:#0a1226}
-  html[data-theme="light"] footer{color:#4a5776}
-html[data-theme="light"] .body h2{color:#0b1226}
-  html[data-theme="light"] .body p{color:#3d4a68}
-  html[data-theme="light"] .cta{color:#0f766e}
-  html[data-theme="light"] .tag{color:#243052; border-color:rgba(12,22,44,.18); background:rgba(12,22,44,.05)}
-  html[data-theme="light"] .card:hover{border-color:rgba(12,22,44,.2)}
-  html[data-theme="light"] .card .art{filter:saturate(1.05) brightness(1.02)}
-  .theme-btn{position:fixed; top:16px; right:16px; z-index:50; width:46px; height:46px; border-radius:50%;
-    border:1px solid rgba(255,255,255,.28); background:rgba(10,14,26,.35); color:#eaf0ff; font-size:19px;
-    cursor:pointer; display:grid; place-items:center; backdrop-filter:blur(14px); -webkit-tap-highlight-color:transparent}
-  html[data-theme="light"] .theme-btn{background:rgba(255,255,255,.85); color:#0a1226; border-color:rgba(12,22,44,.15)}
-  .theme-btn svg{width:22px;height:22px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.theme-btn:active{transform:scale(.96)}
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{
-    margin:0;min-height:100vh;background:var(--bg);color:var(--txt);overflow-x:hidden;
-    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif;
-    -webkit-font-smoothing:antialiased;
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--text);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+       min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  body::before{content:"";position:fixed;inset:-20% -10% auto -10%;height:70vh;z-index:-1;
+    background:radial-gradient(60% 60% at 20% 0%,rgba(126,247,216,.16),transparent 70%),
+               radial-gradient(50% 50% at 85% 10%,rgba(142,162,255,.18),transparent 70%);pointer-events:none}
+  a{color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+
+  header{position:sticky;top:0;z-index:20;backdrop-filter:blur(16px);background:color-mix(in srgb,var(--bg) 78%,transparent);
+    border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;gap:16px;height:70px}
+  .logo{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:21px;
+    color:#06131a;background:linear-gradient(160deg,#9dffe6,#5fe3c4);box-shadow:0 6px 18px rgba(126,247,216,.35)}
+  .brand{font-weight:700;letter-spacing:.2px}
+  .brand small{display:block;font-weight:500;font-size:12px;color:var(--muted);letter-spacing:.4px}
+  nav{margin-left:auto;display:flex;align-items:center;gap:8px}
+  nav a.navlink{padding:9px 12px;border-radius:999px;text-decoration:none;color:var(--muted);font-size:14px}
+  nav a.navlink:hover{color:var(--text);background:var(--panel)}
+  .icon-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel);
+    color:var(--text);display:grid;place-items:center;cursor:pointer;font-size:17px}
+  .icon-btn:hover{background:var(--panel2)}
+
+  .hero{padding:64px 0 26px}
+  .hero h1{font-size:clamp(34px,5.6vw,58px);line-height:1.05;margin:0 0 14px;letter-spacing:-1.2px}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero p{max-width:620px;color:var(--muted);font-size:17px;margin:0 0 26px}
+  .cta{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;gap:9px;padding:13px 20px;border-radius:999px;text-decoration:none;
+    font-weight:600;font-size:15px;border:1px solid transparent;transition:transform .16s,box-shadow .16s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn.primary{background:linear-gradient(160deg,#9dffe6,#5fe3c4);color:#06131a;box-shadow:0 12px 28px rgba(126,247,216,.28)}
+  .btn.ghost{border-color:var(--line);background:var(--panel);color:var(--text)}
+
+  .stats{display:flex;flex-wrap:wrap;gap:26px;margin:34px 0 8px;color:var(--muted);font-size:13.5px;letter-spacing:.4px}
+  .stats b{display:block;color:var(--text);font-size:23px;letter-spacing:-.5px}
+
+  .tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:34px 0 20px}
+  .search{flex:1 1 260px;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);
+    border-radius:999px;padding:11px 16px}
+  .search input{flex:1;background:none;border:0;outline:none;color:var(--text);font-size:15px}
+  .search input::placeholder{color:var(--muted)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:9px 15px;
+    font-size:13.5px;cursor:pointer}
+  .chip[aria-pressed="true"]{background:var(--accent);color:#06131a;border-color:transparent;font-weight:600}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px;padding:6px 0 10px}
+  .card{position:relative;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);
+    border-radius:22px;overflow:hidden;text-decoration:none;box-shadow:var(--shadow);transition:transform .18s,border-color .18s}
+  .card:hover{transform:translateY(-5px);border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+  .card .art{height:132px;position:relative;display:grid;place-items:center;overflow:hidden}
+  .card .art span{font-size:44px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+  .card .art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.35))}
+  html[data-theme="light"] .card .art::after{background:linear-gradient(180deg,transparent 55%,rgba(255,255,255,.28))}
+  .art.a1{background:linear-gradient(140deg,#1b3a63,#0a1326 65%,#10233f)}
+  .art.a2{background:linear-gradient(140deg,#123c34,#08161a 60%,#0d2a26)}
+  .art.a3{background:linear-gradient(140deg,#3a2440,#160b1d 60%,#2a1633)}
+  .art.a4{background:linear-gradient(140deg,#3b2a12,#170f06 60%,#2e2110)}
+  .art.a5{background:linear-gradient(140deg,#1a2f52,#0a1120 60%,#152a49)}
+  .art.a6{background:linear-gradient(140deg,#2b2f63,#0c0f24 60%,#20244f)}
+  .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .badges{display:flex;gap:7px;flex-wrap:wrap}
+  .badge{font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--accent);
+    border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:999px;padding:4px 9px}
+  .card h3{margin:2px 0 0;font-size:19px;letter-spacing:-.2px}
+  .card p{margin:0;color:var(--muted);font-size:14px}
+  .card .go{margin-top:auto;padding-top:12px;display:flex;align-items:center;justify-content:space-between;
+    font-size:13.5px;color:var(--accent);font-weight:600}
+  .empty{display:none;padding:40px 0;color:var(--muted);text-align:center}
+
+  footer{border-top:1px solid var(--line);margin-top:46px;padding:30px 0 46px;color:var(--muted);font-size:13.5px}
+  .foot{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+  .foot a{color:var(--muted);text-decoration:none;border-bottom:1px dotted currentColor}
+  .foot a:hover{color:var(--text)}
+
+  @media (max-width:640px){
+    .bar{height:64px}
+    nav a.navlink{display:none}
+    .hero{padding:40px 0 18px}
+    .hero p{font-size:16px}
+    .grid{grid-template-columns:1fr}
+    .stats{gap:18px}
   }
-
-  /* ---------- fond liquide ---------- */
-  .liquid{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-  .blob{position:absolute;border-radius:50%;will-change:transform}
-  .b1{width:120vmax;height:120vmax;left:-50vmax;top:-60vmax;
-    background:radial-gradient(circle at 50% 50%,rgba(40,240,200,.55) 0%,rgba(18,110,255,.34) 30%,rgba(18,110,255,0) 60%)}
-  .b2{width:105vmax;height:105vmax;right:-52vmax;top:-32vmax;
-    background:radial-gradient(circle at 50% 50%,rgba(255,61,129,.48) 0%,rgba(124,92,255,.32) 32%,rgba(124,92,255,0) 62%)}
-  .b3{width:130vmax;height:130vmax;left:2vmax;bottom:-88vmax;
-    background:radial-gradient(circle at 50% 50%,rgba(255,209,102,.40) 0%,rgba(255,120,60,.22) 32%,rgba(255,120,60,0) 62%)}
-  .blob{animation:breathe 26s ease-in-out infinite}
-  .b2{animation-duration:33s;animation-delay:-5s}
-  .b3{animation-duration:41s;animation-delay:-11s}
-  @keyframes breathe{0%,100%{transform:scale(1) translate3d(0,0,0)}50%{transform:scale(1.09) translate3d(0,-2vmax,0)}}
-
-  .grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.035;background-image:var(--noise)}
-
-  /* ---------- verre liquide ---------- */
-  .glass{
-    position:relative;isolation:isolate;overflow:hidden;
-    background:
-      linear-gradient(155deg,rgba(255,255,255,.26),rgba(255,255,255,.05) 34%,rgba(255,255,255,.02) 62%,rgba(255,255,255,.14)),
-      rgba(10,14,26,.34);
-    -webkit-backdrop-filter:blur(26px) saturate(200%) brightness(1.06);
-    backdrop-filter:blur(26px) saturate(200%) brightness(1.06);
-    border:1px solid rgba(255,255,255,.28);
-    box-shadow:
-      0 30px 70px rgba(0,0,0,.55),
-      0 4px 12px rgba(0,0,0,.35),
-      inset 0 1px 0 rgba(255,255,255,.75),
-      inset 0 -1px 0 rgba(255,255,255,.14),
-      inset 0 0 70px rgba(255,255,255,.06);
-  }
-  /* liserÃÂ© supÃÂ©rieur */
-  .glass::before{
-    content:"";position:absolute;left:6%;right:6%;top:0;height:1px;z-index:6;
-    background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);pointer-events:none;
-  }
-  /* reflet qui suit le curseur */
-  .glass::after{
-    content:"";position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;
-    background:
-      radial-gradient(460px circle at var(--mx,50%) var(--my,0%),
-        rgba(255,255,255,.34),rgba(255,255,255,.10) 34%,transparent 60%),
-      linear-gradient(120deg,transparent 40%,rgba(255,255,255,.10) 50%,transparent 60%);
-    opacity:0;transition:opacity .4s ease;mix-blend-mode:screen;
-  }
-  .glass:hover::after{opacity:1}
-
-  /* nappe liquide interne */
-  .sheen{
-    position:absolute;inset:-40%;z-index:1;pointer-events:none;opacity:.5;
-    background:conic-gradient(from 0deg,rgba(40,240,200,.35),rgba(124,92,255,.30),rgba(255,61,129,.30),rgba(255,209,102,.30),rgba(40,240,200,.35));
-    filter:blur(38px);
-    animation:spin 22s linear infinite;
-  }
-  @keyframes spin{to{transform:rotate(360deg)}}
-
-  .wrap{position:relative;z-index:3;max-width:1100px;margin:0 auto;padding:64px 22px 96px}
-  .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.26em;
-    text-transform:uppercase;color:#e9fffb;padding:10px 16px;border-radius:999px}
-  .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
-  h1{margin:26px 0 14px;font-size:clamp(36px,7.8vw,68px);line-height:1.02;letter-spacing:-.04em;font-weight:800;
-    background:linear-gradient(112deg,#ffffff 12%,#b9fff0 48%,#ffb3cc 88%);
-    -webkit-background-clip:text;background-clip:text;color:transparent}
-  .sub{max-width:580px;color:#ccd5ec;font-size:clamp(14px,2.1vw,17px);line-height:1.75;margin:0}
-  .meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:28px}
-  .meta span{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#e6ecfa;
-    padding:10px 15px;border-radius:999px}
-  .meta b{color:#fff;letter-spacing:.04em}
-
-  .sectitle{grid-column:1/-1;margin:10px 0 -6px;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted,#8b9dbb);font-weight:600}
-.grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));margin-top:48px;align-items:start;perspective:1200px}
-  .card{
-    display:flex;flex-direction:column;text-decoration:none;color:inherit;border-radius:28px;
-    transform-style:preserve-3d;
-    transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s ease,border-color .45s ease;
-    will-change:transform;
-  }
-  .card:hover{border-color:rgba(255,255,255,.42);
-    box-shadow:0 40px 90px rgba(0,0,0,.6),0 4px 14px rgba(0,0,0,.4),
-      inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.18),inset 0 0 80px rgba(255,255,255,.08)}
-
-  .art{position:relative;height:172px;flex:0 0 172px;display:flex;align-items:center;justify-content:center;overflow:hidden;z-index:2}
-  .art::after{content:"";position:absolute;inset:0;z-index:2;
-    background:radial-gradient(circle at 50% 125%,rgba(0,0,0,.6),transparent 62%)}
-  .art svg{width:82px;height:82px;position:relative;z-index:3;filter:drop-shadow(0 10px 28px currentColor)}
-  .art-snake{background:linear-gradient(140deg,#06231f,#0b1a37 52%,#1a0a25);color:#28f0c8}
-  .art-snake::before{content:"";position:absolute;inset:0;z-index:1;
-    background-image:linear-gradient(rgba(40,240,200,.16) 1px,transparent 1px),
-      linear-gradient(90deg,rgba(40,240,200,.16) 1px,transparent 1px);
-    background-size:28px 28px;
-    mask-image:radial-gradient(circle at 50% 50%,#000 10%,transparent 78%);
-    -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 10%,transparent 78%)}
-  .art-sky{background:linear-gradient(150deg,#0a2444,#12507e 42%,#3b1f70);color:#9beeff}
-  .art-quiz{background:linear-gradient(150deg,#052b2b,#0b4f4a 42%,#101a3f);color:#8ff7e4}
-  .art-quiz::before{content:"";position:absolute;inset:0;z-index:1;
-    background:radial-gradient(circle at 24% 22%,rgba(94,234,212,.5),transparent 45%),
-      radial-gradient(circle at 78% 76%,rgba(129,140,248,.5),transparent 48%)}
-  .art-rift{background:linear-gradient(150deg,#170a2e,#2a1052 40%,#04203a);color:#b18cff}
-  .art-rift::before{content:"";position:absolute;inset:0;z-index:1;
-    background:radial-gradient(circle at 50% 50%,rgba(124,92,255,.55),transparent 55%),
-      radial-gradient(circle at 78% 26%,rgba(40,240,200,.42),transparent 46%),
-      radial-gradient(circle at 22% 78%,rgba(255,61,129,.42),transparent 46%)}
-  .art-sky::before{content:"";position:absolute;inset:0;z-index:1;
-    background:radial-gradient(circle at 22% 18%,rgba(255,255,255,.6),transparent 40%),
-      radial-gradient(circle at 80% 74%,rgba(255,209,102,.45),transparent 46%),
-      radial-gradient(circle at 54% 46%,rgba(124,92,255,.5),transparent 58%)}
-
-  .body{padding:22px;display:flex;flex-direction:column;gap:12px;flex:1;position:relative;z-index:5}
-  .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  h2{margin:0;font-size:19.5px;letter-spacing:-.015em;font-weight:750;color:#fff}
-  .tag{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:#eafffb;
-    border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.16);
-    padding:6px 11px;border-radius:999px;white-space:nowrap;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
-  .body p{margin:0;color:#cbd4ea;font-size:13.5px;line-height:1.68}
-  .cta{margin-top:auto;padding-top:16px;min-height:50px;font-size:12.5px;letter-spacing:.18em;
-    text-transform:uppercase;color:#f0fffc;display:inline-flex;align-items:center;gap:10px;font-weight:600}
-  .cta .arrow{display:inline-block;transition:transform .3s ease}
-  .card:hover .cta .arrow{transform:translateX(7px)}
-
-  footer{margin-top:80px;padding-top:26px;border-top:1px solid rgba(255,255,255,.13);
-    display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;color:#95a0bd;font-size:12px}
-  footer a{color:#ccd5ec;text-decoration:none;transition:color .2s}
-  footer a:hover{color:var(--accent)}
-
-  @media (max-width:560px){
-    .wrap{padding:46px 16px 74px}
-    .art{height:156px;flex:0 0 156px}
-    .body{padding:20px 18px 22px}
-    .cta{font-size:13.5px;min-height:56px}
-    .glass{-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%)}
-    .sheen{filter:blur(26px);opacity:.38}
-  }
-  @media (prefers-reduced-motion:reduce){
-    .blob,.sheen{animation:none}
-    .card,.cta .arrow{transition:none}
-  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 </style>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23070a12'/><rect x='3' y='3' width='58' height='58' rx='12' fill='none' stroke='%237ef7d8' stroke-width='3'/><text x='32' y='46' font-family='Segoe UI,Arial,sans-serif' font-size='36' font-weight='700' fill='%237ef7d8' text-anchor='middle'>G</text></svg>">
 </head>
 <body>
-<div class="liquid"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
-<div class="grain"></div>
-
-<button id="theme" class="theme-btn" type="button" aria-label="Basculer mode jour / nuit"></button>
-<div class="wrap">
-  <span class="eyebrow glass"><span class="dot"></span>Hub des projets</span>
-  <h1>Des choses que j'ai construites.</h1>
-  <p class="sub">Jeux et exp&eacute;riences web, en ligne et jouables directement dans le navigateur. Chaque nouveau projet vient s'ajouter ici.</p>
-
-  <div class="meta">
-    <span class="glass"><b id="count">0</b>&nbsp;projets</span>
-    <span class="glass">Mis &agrave; jour le <b id="updated">&mdash;</b></span>
+<header>
+  <div class="wrap bar">
+    <div class="logo" aria-hidden="true">G</div>
+    <div class="brand">Jeux de Gabriel<small>Projets web, jeux et outils</small></div>
+    <nav>
+      <a class="navlink" href="#projets">Projets</a>
+      <a class="navlink" href="./bench-langages/">Banc d'essai</a>
+      <button class="icon-btn" id="theme" type="button" aria-label="Basculer mode jour / nuit">☾</button>
+    </nav>
   </div>
+</header>
 
-  <div class="grid" id="grid"></div>
+<main class="wrap">
+  <section class="hero">
+    <h1>Des jeux qui tiennent<br>dans une <em>page web</em>.</h1>
+    <p>Action 3D, arcade, stratégie et conjugaison : tout se lance dans le navigateur, sur ordinateur comme sur téléphone. Aucune installation, aucune publicité.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/Gmo657/jeux-windows/releases/latest" target="_blank" rel="noopener">⤓ Installer sur PC</a>
+      <a class="btn ghost" href="https://github.com/Gmo657" target="_blank" rel="noopener">Voir le code sur GitHub</a>
+    </div>
+    <div class="stats">
+      <div><b>5</b>jeux</div>
+      <div><b>1</b>banc d'essai</div>
+      <div><b>3</b>en 3D temps réel</div>
+      <div><b>0</b>installation</div>
+    </div>
+  </section>
 
-  <footer>
-    <span class="credit">Cr&eacute;&eacute; par Gabriel &middot; 10 d&eacute;cembre 2026</span>
-    <span>Projet personnel &middot; h&eacute;berg&eacute; sur GitHub Pages &middot; <a href="https://github.com/Gmo657/Gmo657.github.io/blob/main/LICENSE" target="_blank" rel="noopener">Licence GNU GPLv3</a></span>
-    <a href="https://github.com/Gmo657" target="_blank" rel="noopener">github.com/Gmo657 &rarr;</a>
-  </footer>
-</div>
+  <section id="projets">
+    <div class="tools">
+      <label class="search">
+        <span aria-hidden="true">⌕</span>
+        <input id="q" type="search" placeholder="Rechercher un jeu, un thème…" autocomplete="off">
+      </label>
+      <div class="chips" id="chips">
+        <button class="chip" data-cat="all" aria-pressed="true">Tout</button>
+        <button class="chip" data-cat="3d" aria-pressed="false">3D</button>
+        <button class="chip" data-cat="arcade" aria-pressed="false">Arcade</button>
+        <button class="chip" data-cat="strategie" aria-pressed="false">Stratégie</button>
+        <button class="chip" data-cat="francais" aria-pressed="false">Français</button>
+        <button class="chip" data-cat="outil" aria-pressed="false">Outils</button>
+      </div>
+    </div>
 
-<script>
-var SNAKE_ICON = '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
-  '<path d="M11 47h17a8 8 0 0 0 0-16h-6a8 8 0 0 1 0-16h20" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>' +
-  '<circle cx="44" cy="43" r="2.6" fill="#04120f"/></svg>';
+    <div class="grid" id="grid">
+      <a class="card" href="./neon-rift/" data-cat="3d" data-key="neon rift action 3d arene creatures">
+        <div class="art a3"><span>◈</span></div>
+        <div class="body">
+          <div class="badges"><span class="badge">Action 3D</span><span class="badge">Souris</span></div>
+          <h3>Neon Rift</h3>
+          <p>Arène 3D, créatures animées et rochers volumétriques. Survivez aux vagues.</p>
+          <div class="go"><span>Jouer</span><span>→</span></div>
+        </div>
+      </a>
 
-var CUBE_ICON = '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
-  '<path d="M32 8 54 20v24L32 56 10 44V20z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>' +
-  '<path d="M32 8v24m0 0L10 20m22 12 22-12M32 32v24" stroke="currentColor" stroke-width="3" stroke-linejoin="round" opacity=".75"/></svg>';
+      <a class="card" href="./sky-hopper-3d/" data-cat="3d" data-key="sky hopper plateforme 3d saut cristaux">
+        <div class="art a1"><span>◆</span></div>
+        <div class="body">
+          <div class="badges"><span class="badge">Plateforme 3D</span><span class="badge">Tactile</span></div>
+          <h3>Sky Hopper 3D</h3>
+          <p>Trois mondes, plateformes mobiles et cristaux dorés. ZQSD, souris ou joystick.</p>
+          <div class="go"><span>Jouer</span><span>→</span></div>
+        </div>
+      </a>
 
-var RIFT_ICON = '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
-  '<circle cx="32" cy="32" r="20" stroke="currentColor" stroke-width="3.4" opacity=".85"/>' +
-  '<circle cx="32" cy="32" r="11" stroke="currentColor" stroke-width="3" opacity=".6"/>' +
-  '<path d="M32 22 41 41 32 36 23 41z" fill="currentColor" opacity=".95"/></svg>';
+      <a class="card" href="./html-front/" data-cat="strategie" data-key="html front conquete provinces strategie multijoueur">
+        <div class="art a4"><span>⬢</span></div>
+        <div class="body">
+          <div class="badges"><span class="badge">Stratégie</span><span class="badge">Multijoueur</span></div>
+          <h3>HTML Front</h3>
+          <p>Cent provinces, IA, débarquements et partie en réseau par code à quatre lettres.</p>
+          <div class="go"><span>Jouer</span><span>→</span></div>
+        </div>
+      </a>
 
-var QUIZ_ICON = '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
-  '<rect x="12" y="10" width="40" height="44" rx="6" stroke="currentColor" stroke-width="3" opacity=".85"/>' +
-  '<path d="M21 24h22M21 33h22M21 42h13" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".75"/>' +
-  '<path d="M43 46l4-4 4 4-4 4z" fill="currentColor" opacity=".95"/></svg>';
+      <a class="card" href="./neon-snake/" data-cat="arcade" data-key="neon snake arcade serpent combos">
+        <div class="art a2"><span>●</span></div>
+        <div class="body">
+          <div class="badges"><span class="badge">Arcade</span><span class="badge">Tactile</span></div>
+          <h3>Neon Snake</h3>
+          <p>Serpent néon, combos jusqu'à ×5 et orbes dorées à attraper avant expiration.</p>
+          <div class="go"><span>Jouer</span><span>→</span></div>
+        </div>
+      </a>
 
-var GRID_ICON = '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
-  '<rect x="9" y="9" width="21" height="21" rx="4" fill="currentColor" opacity=".9"/>' +
-  '<rect x="34" y="9" width="21" height="21" rx="4" fill="currentColor" opacity=".5"/>' +
-  '<rect x="9" y="34" width="21" height="21" rx="4" fill="currentColor" opacity=".5"/>' +
-  '<rect x="34" y="34" width="21" height="21" rx="4" fill="currentColor" opacity=".28"/></svg>';
+      <a class="card" href="./quiz-conjugaison/" data-cat="francais" data-key="quiz conjugaison francais verbes temps">
+        <div class="art a5"><span>✎</span></div>
+        <div class="body">
+          <div class="badges"><span class="badge">Français</span><span class="badge">60 verbes</span></div>
+          <h3>Quiz Conjugaison</h3>
+          <p>Soixante verbes, dix-sept temps, correction immédiate et bilan des erreurs.</p>
+          <div class="go"><span>Réviser</span><span>→</span></div>
+        </div>
+      </a>
 
-var MEM_ICON = '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
-  '<rect x="10" y="14" width="24" height="34" rx="4" stroke="currentColor" stroke-width="3"/>' +
-  '<rect x="30" y="18" width="24" height="34" rx="4" fill="currentColor" opacity=".35"/>' +
-  '<circle cx="22" cy="31" r="5" fill="currentColor"/></svg>';
+      <a class="card" href="./bench-langages/" data-cat="outil" data-key="banc essai benchmark performance javascript rust c webassembly fps">
+        <div class="art a6"><span>▤</span></div>
+        <div class="body">
+          <div class="badges"><span class="badge">Outil</span><span class="badge">Performances</span></div>
+          <h3>Banc d'essai</h3>
+          <p>Canvas 2D, WebGL et WebAssembly mesurés sur la même scène, avec export CSV.</p>
+          <div class="go"><span>Mesurer</span><span>→</span></div>
+        </div>
+      </a>
+    </div>
+    <p class="empty" id="empty">Aucun projet ne correspond à cette recherche.</p>
+  </section>
+</main>
 
-var TAQ_ICON = '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
-  '<rect x="8" y="8" width="20" height="20" rx="3" fill="currentColor" opacity=".9"/>' +
-  '<rect x="36" y="8" width="20" height="20" rx="3" fill="currentColor" opacity=".55"/>' +
-  '<rect x="8" y="36" width="20" height="20" rx="3" fill="currentColor" opacity=".55"/>' +
-  '<rect x="36" y="36" width="20" height="20" rx="3" stroke="currentColor" stroke-width="3" opacity=".5"/></svg>';
+<footer>
+  <div class="wrap foot">
+    <span>Projet personnel · hébergé sur GitHub Pages</span>
+    <span><a href="https://github.com/Gmo657/Gmo657.github.io/blob/main/LICENSE" target="_blank" rel="noopener">Licence GNU GPLv3</a> · <a href="https://github.com/Gmo657" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
 
-var CALC_ICON = '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
-  '<rect x="12" y="8" width="40" height="48" rx="6" stroke="currentColor" stroke-width="3"/>' +
-  '<path d="M20 20h24" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".5"/>' +
-  '<path d="M26 34v12M20 40h12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>' +
-  '<path d="M40 34v12M34 40h12" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".45"/></svg>';
-
-var WAR_ICON = '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
-  '<path d="M32 10c-9 0-15 6-15 15 0 6 2 9 2 14h26c0-5 2-8 2-14 0-9-6-15-15-15z" fill="currentColor" opacity=".55"/>' +
-  '<path d="M17 43h30" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>' +
-  '<path d="M32 10v8" stroke="currentColor" stroke-width="2" opacity=".5"/></svg>';
-
-var PROJECTS = [
-  {
-    title: 'Banc d\'essai graphique',
-    cat: 'Tests',
-    tag: 'Performances',
-    description: 'Trois moteurs, une même scène : Canvas 2D, WebGL2 brut et Three.js, mesurés en images par seconde avec un tableau comparatif et un export CSV.',
-    url: 'https://gmo657.github.io/bench-langages/',
-    repo: 'https://github.com/Gmo657/bench-langages',
-    art: 'art-rift',
-    icon: '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M10 50V30M24 50V18M38 50V26M52 50V12" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>',
-    date: '2026-12-11'
-  },
-  {
-    title: 'Front',
-    cat: 'Jeux',
-    tag: 'Jeu de conqu&ecirc;te',
-    description: 'Conquiers des provinces face &agrave; trois adversaires. Un seul fichier HTML, sur t&eacute;l&eacute;phone comme sur PC, avec parties en ligne par code.',
-    url: 'https://gmo657.github.io/html-front/',
-    repo: 'https://github.com/Gmo657/Gmo657.github.io',
-    art: 'art-rift',
-    icon: '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
-  '<rect x="8" y="8" width="20" height="20" rx="3" fill="currentColor" opacity=".9"/>' +
-  '<rect x="36" y="8" width="20" height="20" rx="3" fill="currentColor" opacity=".55"/>' +
-  '<rect x="8" y="36" width="20" height="20" rx="3" fill="currentColor" opacity=".55"/>' +
-  '<rect x="36" y="36" width="20" height="20" rx="3" fill="currentColor" opacity=".35"/></svg>',
-    date: '2026-12-10'
-  },
-  {
-    title: '2048',
-    cat: 'Puzzles',
-    tag: 'Puzzle',
-    description: 'Fais glisser les tuiles, fusionne les nombres identiques et atteins 2048. Score et record gard&eacute;s sur l&rsquo;appareil, clavier ou glissement du doigt.',
-    url: 'https://gmo657.github.io/petits-jeux/2048/',
-    repo: 'https://github.com/Gmo657/petits-jeux',
-    art: 'art-quiz',
-    icon: GRID_ICON,
-    date: '2026-12-11'
-  },
-  {
-    title: 'Memory',
-    cat: 'Puzzles',
-    tag: 'M&eacute;moire',
-    description: 'Retrouve les paires de symboles parmi trois tailles de grille. Compte les coups, chronom&egrave;tre la partie et garde ton meilleur r&eacute;sultat.',
-    url: 'https://gmo657.github.io/petits-jeux/memory/',
-    repo: 'https://github.com/Gmo657/petits-jeux',
-    art: 'art-rift',
-    icon: MEM_ICON,
-    date: '2026-12-11'
-  },
-  {
-    title: 'Taquin',
-    cat: 'Puzzles',
-    tag: 'Puzzle',
-    description: 'Remets les quinze nombres dans l&rsquo;ordre en glissant les cases voisines du trou. M&eacute;lange toujours r&eacute;soluble, coups et temps compt&eacute;s.',
-    url: 'https://gmo657.github.io/petits-jeux/taquin/',
-    repo: 'https://github.com/Gmo657/petits-jeux',
-    art: 'art-sky',
-    icon: TAQ_ICON,
-    date: '2026-12-11'
-  },
-  {
-    title: 'Calcul mental',
-    cat: 'Entra&icirc;nement',
-    tag: 'Entra&icirc;nement',
-    description: 'Soixante secondes pour encha&icirc;ner les op&eacute;rations, trois niveaux du plus simple au plus cors&eacute;, s&eacute;rie de bonnes r&eacute;ponses et record personnel.',
-    url: 'https://gmo657.github.io/petits-jeux/calcul/',
-    repo: 'https://github.com/Gmo657/petits-jeux',
-    art: 'art-quiz',
-    icon: CALC_ICON,
-    date: '2026-12-11'
-  },
-  {
-    title: 'Quiz Conjugaison',
-    cat: 'Entra&icirc;nement',
-    tag: 'Entra&icirc;nement',
-    description: 'Soixante verbes et dix-sept temps&nbsp;: les temps courants, le pass&eacute; simple, les temps compos&eacute;s, l&rsquo;imp&eacute;ratif, les subjonctifs pass&eacute;, imparfait et plus-que-parfait, le pass&eacute; ant&eacute;rieur, le futur intÃÂ©rieur et le pass&eacute; r&eacute;cent. Saisie libre ou choix multiple, correction imm&eacute;diate et score final.',
-    url: 'https://gmo657.github.io/quiz/',
-    repo: 'https://github.com/Gmo657/quiz-conjugaison',
-    art: 'art-quiz',
-    icon: QUIZ_ICON,
-    date: '2026-12-10'
-  },
-  {
-    title: 'Neon Rift',
-    cat: 'Jeux 3D',
-    tag: 'Jeu 3D',
-    description: 'Ar&egrave;ne 3D de survie : vagues d\u2019ennemis, boss tous les cinq assauts, am&eacute;liorations &agrave; choisir, tir automatique et dash. Un score &agrave; battre, clavier ou tactile.',
-    url: 'https://gmo657.github.io/neon-rift/',
-    repo: 'https://github.com/Gmo657/neon-rift',
-    art: 'art-rift',
-    icon: RIFT_ICON,
-    date: '2026-12-10'
-  },
-  {
-    title: 'Sky Hopper 3D',
-    cat: 'Jeux 3D',
-    tag: 'Jeu 3D',
-    description: 'Plateforme 3D en trois mondes : plateformes arrondies et mobiles, cristaux lumineux, portail d&rsquo;arriv&eacute;e. Clavier et souris sur PC, joystick et bouton de saut sur t&eacute;l&eacute;phone.',
-    url: 'https://gmo657.github.io/sky-hopper-3d/',
-    repo: 'https://github.com/Gmo657/sky-hopper-3d',
-    art: 'art-sky',
-    icon: CUBE_ICON,
-    date: '2026-12-10'
-  },
-  {
-    title: 'Neon Snake',
-    cat: 'Jeux',
-    tag: 'Jeu',
-    description: 'Serpent n&eacute;on avec combos, orbes dor&eacute;es &agrave; attraper avant expiration, trois niveaux de vitesse et effets sonores. Clavier ou tactile.',
-    url: 'https://gmo657.github.io/neon-snake/',
-    repo: 'https://github.com/Gmo657/neon-snake',
-    art: 'art-snake',
-    icon: SNAKE_ICON,
-    date: '2026-12-10'
-  }
-];
-
-function el(tag, cls, html) {
-  var d = document.createElement(tag);
-  if (cls) d.className = cls;
-  if (html !== undefined) d.innerHTML = html;
-  return d;
-}
-
-function render() {
-  var grid = document.getElementById('grid');
-  grid.innerHTML = '';
-
-  var ORDER = ['Jeux','Jeux 3D','Puzzles','Entra&icirc;nement'];
-  var list = PROJECTS.slice().sort(function (a, b) {
-    var ia = ORDER.indexOf(a.cat || 'Jeux'), ib = ORDER.indexOf(b.cat || 'Jeux');
-    return ia - ib;
-  });
-  var currentCat = null;
-  list.forEach(function (p) {
-    if (p.cat !== currentCat) {
-      currentCat = p.cat;
-      grid.appendChild(el('h3', 'sectitle', p.cat));
-    }
-    var a = document.createElement('a');
-    a.className = 'card glass';
-    a.href = p.url;
-    a.target = '_blank';
-    a.rel = 'noopener';
-
-    var sheen = el('div', 'sheen');
-    var art = el('div', 'art ' + (p.art || ''));
-    art.innerHTML = p.icon || '';
-
-    var body = el('div', 'body');
-    var row = el('div', 'row');
-    row.appendChild(el('h2', '', p.title));
-    row.appendChild(el('span', 'tag', p.tag));
-    body.appendChild(row);
-    body.appendChild(el('p', '', p.description));
-    body.appendChild(el('span', 'cta', 'Ouvrir <span class="arrow">&rarr;</span>'));
-
-    a.appendChild(sheen);
-    a.appendChild(art);
-    a.appendChild(body);
-    grid.appendChild(a);
-
-    // reflet + inclinaison 3D
-    a.addEventListener('pointermove', function (ev) {
-      var r = a.getBoundingClientRect();
-      var px = (ev.clientX - r.left) / r.width;
-      var py = (ev.clientY - r.top) / r.height;
-      a.style.setProperty('--mx', (px * 100) + '%');
-      a.style.setProperty('--my', (py * 100) + '%');
-      if (window.matchMedia('(hover:hover)').matches) {
-        var rx = (0.5 - py) * 9;
-        var ry = (px - 0.5) * 11;
-        a.style.transform = 'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateY(-6px)';
-      }
-    });
-    a.addEventListener('pointerleave', function () {
-      a.style.transform = '';
-    });
-  });
-
-  document.getElementById('count').textContent = String(PROJECTS.length);
-
-  var dates = PROJECTS.map(function (p) { return p.date; }).filter(Boolean).sort();
-  var last = dates[dates.length - 1];
-  if (last) {
-    var d = new Date(last + 'T12:00:00');
-    document.getElementById('updated').textContent = d.toLocaleDateString('fr-CH', { day: 'numeric', month: 'long', year: 'numeric' });
-  }
-}
-
-render();
-</script>
 <script>
 (function(){
-  var b = document.getElementById('theme');
-  var SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/></svg>';
-  var MOON='<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>';
-  function setTheme(t){
-    document.documentElement.setAttribute('data-theme', t);
-    try{ localStorage.setItem('hub.theme', t); }catch(e){}
-    b.innerHTML = t === 'light' ? MOON : SUN;
-    b.setAttribute('aria-label', t === 'light' ? 'Passer en mode nuit' : 'Passer en mode jour');
-    var m = document.querySelector('meta[name=theme-color]');
-    if(m) m.setAttribute('content', t === 'light' ? '#eef3ff' : '#05070e');
+  var root=document.documentElement, btn=document.getElementById('theme');
+  function apply(t){root.setAttribute('data-theme',t);btn.textContent=t==='dark'?'☾':'☀';btn.setAttribute('aria-label',t==='dark'?'Passer en mode jour':'Passer en mode nuit');}
+  var saved='dark';
+  try{saved=localStorage.getItem('hub.theme')|| (matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');}catch(e){}
+  apply(saved);
+  btn.addEventListener('click',function(){
+    var t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+    apply(t);try{localStorage.setItem('hub.theme',t);}catch(e){}
+  });
+
+  var cards=[].slice.call(document.querySelectorAll('.card')),
+      chips=[].slice.call(document.querySelectorAll('.chip')),
+      q=document.getElementById('q'),
+      empty=document.getElementById('empty'),
+      cat='all';
+
+  function refresh(){
+    var term=(q.value||'').toLowerCase().trim(), shown=0;
+    cards.forEach(function(c){
+      var okCat=(cat==='all'||c.dataset.cat===cat);
+      var okTerm=!term||c.dataset.key.indexOf(term)>-1||c.querySelector('h3').textContent.toLowerCase().indexOf(term)>-1;
+      var vis=okCat&&okTerm;
+      c.style.display=vis?'':'none';
+      if(vis)shown++;
+    });
+    empty.style.display=shown?'none':'block';
   }
-  setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
-  b.onclick = function(){ setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'); };
+  chips.forEach(function(ch){
+    ch.addEventListener('click',function(){
+      cat=ch.dataset.cat;
+      chips.forEach(function(o){o.setAttribute('aria-pressed',String(o===ch));});
+      refresh();
+    });
+  });
+  q.addEventListener('input',refresh);
+  refresh();
 })();
 </script>
-
-<a id="install-pc" href="https://github.com/Gmo657/jeux-windows/releases/latest" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="position:fixed;left:14px;bottom:14px;z-index:2147483647;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:rgba(10,14,24,.86);border:1px solid rgba(126,247,216,.55);color:#7ef7d8;font:600 13px/1 'Segoe UI',system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(8px);box-shadow:0 6px 22px rgba(0,0,0,.4)">&#10515; Installer sur PC (Windows)</a>
 </body>
 </html>
