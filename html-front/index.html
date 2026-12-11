@@ -845,6 +845,10 @@ function leaderSlot(){
   for(var s=1;s<=MAXP;s++)if(st.c[s]>bc){bc=st.c[s];best=s;}
   return bc>0?best:0;
 }
+function isBotSlot(slot){
+  for(var i=0;i<players.length;i++)if(players[i]&&players[i].slot===slot)return !!players[i].bot;
+  return false;
+}
 function hasLand(slot){
   for(var i=0;i<provs.length;i++)if(own[i]===slot)return true;
   return false;
@@ -932,7 +936,7 @@ function applyMerge(a,b){
   }
 }
 /* ---------- bateaux ---------- */
-var BOAT_SPEED=10, BOAT_MAX=150, BOAT_CAP=42;
+var BOAT_SPEED=10, BOAT_MAX=150, BOAT_CAP=500;
 function coastPoint(pid,tx,ty){
   var c=provs[pid]?provs[pid].coast:[], best=-1, bd=1e18;
   for(var i=0;i<c.length;i++){
@@ -1021,7 +1025,7 @@ function landBoat(b){
   var to=b.target;
   if(!provs[to])return;
   if(own[to]===b.slot){trp[to]=Math.min(500,trp[to]+b.tp);dirty=true;return;}
-  var atk=b.tp*(0.82+Math.random()*0.12);
+  var atk=b.tp*(0.9+Math.random()*0.2);
   var def=trp[to]*(0.98+Math.random()*0.08);
   var cap=atk>def;
   flashes.push({x:provs[to].cx,y:provs[to].cy,t0:performance.now()});
@@ -1073,7 +1077,7 @@ function botBoat(slot){
   cands.sort(function(a,b){return a.d-b.d;});
   for(var k=0;k<cands.length&&k<5;k++){
     var src=bestBoatSourceFor(slot,cands[k].to);
-    if(src>=0&&trp[src]>trp[cands[k].to]*1.05){sendBoat(src,cands[k].to,0.55,slot,false);return;}
+    if(src>=0&&trp[src]>trp[cands[k].to]*1.05){sendBoat(src,cands[k].to,0.75,slot,false);return;}
   }
 }
 var botBoatCd=[0,0,0,0,0];
@@ -1174,9 +1178,9 @@ function botAct(slot){
     if(own[n]===lead&&lead!==slot)sc+=16;
     if(sc>bestScore){bestScore=sc;best={to:n};bestNeed=need;bestForce=force;}
   }
-  if(best&&bestScore>-35&&bestForce>bestNeed*1.06){
-    doAttack(-1,best.to,0.62,slot,false);
-    if(Math.random()<0.55)botBoat(slot);
+  if(best&&bestScore>-35&&bestForce>bestNeed*1.2){
+    doAttack(-1,best.to,0.52,slot,false);
+    if(Math.random()<0.4)botBoat(slot);
   }else{
     botBoat(slot);
   }
@@ -1188,7 +1192,7 @@ function simulate(dt){
   for(i=0;i<provs.length;i++){
     var o=own[i], pr=provs[i];
     if(o>0){
-      if(trp[i]<pr.maxT)trp[i]=Math.min(pr.maxT,trp[i]+(0.5+pr.adj.length*0.1)*pr.grow*g);
+      if(trp[i]<pr.maxT){var bg=isBotSlot(o)?0.78:1;trp[i]=Math.min(pr.maxT,trp[i]+(0.5+pr.adj.length*0.1)*pr.grow*g*bg);}
     }else{
       var cap=6+pr.adj.length*1.2;
       if(trp[i]<cap)trp[i]=Math.min(cap,trp[i]+0.18*g);
@@ -1196,7 +1200,7 @@ function simulate(dt){
   }
   updateBoats(g);
   botAcc+=g;
-  if(botAcc>=1.5){
+  if(botAcc>=2.4){
     botAcc=0;
     for(i=0;i<players.length;i++){
       var pl=players[i];
