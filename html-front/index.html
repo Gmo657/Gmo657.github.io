@@ -1027,6 +1027,7 @@ function landBoat(b){
   if(cap){
     own[to]=b.slot;
     trp[to]=Math.min(500,Math.max(1,(atk-def)*0.9));
+    coalesceOwn(b.slot);
     if(b.slot===mySlot){sound('cap');flashHint('Débarquement réussi : '+provs[to].name);}
   }else{
     trp[to]=Math.max(0,def-atk*0.85);
@@ -1076,6 +1077,26 @@ function botBoat(slot){
 }
 var botBoatAt=0;
 
+function coalesceOwn(slot){
+  for(var guard=0;guard<60;guard++){
+    var a=-1,b=-1;
+    for(var i=0;i<provs.length&&a<0;i++){
+      if(own[i]!==slot)continue;
+      var adj=provs[i].adj;
+      for(var j=0;j<adj.length;j++){
+        var k=adj[j];
+        if(own[k]===slot){a=i;b=k;break;}
+      }
+    }
+    if(a<0)break;
+    var absorber=(provs[a].cells>=provs[b].cells)?a:b;
+    var target=(absorber===a)?b:a;
+    if(isHost&&mode==='host')broadcast({t:'mg',a:target,b:absorber});
+    trp[absorber]=Math.min(600,trp[absorber]+trp[target]);
+    trp[target]=0;
+    mergeProvince(target,absorber);
+  }
+}
 function doAttack(from,to,r,bySlot,remote){
   if(to<0||!provs[to])return false;
   if(own[to]===bySlot)return false;
@@ -1106,6 +1127,7 @@ function doAttack(from,to,r,bySlot,remote){
     if(isHost&&mode==='host')broadcast({t:'mg',a:to,b:absorber});
     trp[absorber]=Math.min(600,trp[absorber]+Math.max(1,(atk-def)*0.85));
     mergeProvince(to,absorber);
+    coalesceOwn(bySlot);
   }else{
     trp[to]=Math.max(0,def-atk*0.85);
     dirty=true;
@@ -1267,6 +1289,7 @@ function showMenu(){
     '<ul class="rules">'+
       '<li><i>◆</i><span>Touche une province ennemie voisine : toutes tes provinces frontalières attaquent ensemble.</span></li>'+
       '<li><i>◆</i><span>Hors de portée : touche une côte ennemie pour y envoyer un bateau et débarquer.</span></li>'+
+      '<li><i>◆</i><span>Une tête de pont qui rejoint ton territoire fusionne automatiquement.</span></li>'+
       '<li><i>◆</i><span>Le curseur règle la part envoyée par chaque province frontalière.</span></li>'+
       '<li><i>◆</i><span>Contrôle 58 % du territoire pour gagner la partie.</span></li>'+
     '</ul>'
@@ -1678,6 +1701,8 @@ window.__HF={
   simulate:simulate,
   attack:function(f,t,r){return doAttack(f|0,t|0,r||0.6,mySlot,false);},
   boat:function(f,t,r){return sendBoat(f|0,t|0,r||0.6,mySlot,false);},
+  setOwn:function(i,s){own[i|0]=s|0;dirty=true;},
+  coalesce:function(s){coalesceOwn(s|0);},
   boats:function(){return boats.map(function(b){return {id:b.id,slot:b.slot,x:b.x,y:b.y,tp:b.tp,target:b.target,seg:b.seg,len:b.path?b.path.length:0};});},
   state:function(){return {provs:provs.length,land:provs.reduce(function(a,p){return a+p.cells;},0),own:Array.from(own),trp:Array.from(trp),time:gameTime,over:over,started:started,players:players,mySlot:mySlot,boats:boats.length};},
   setSpeed:function(v){speed=v;},
