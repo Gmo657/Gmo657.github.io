@@ -1000,7 +1000,8 @@ function showHostLobby(){
 function showGuestLobby(){
   var rows='';
   for(var slot=1;slot<=MAXP;slot++){
-    var p=players[slot-1];
+    var p=null;
+    for(var pi=0;pi<players.length;pi++)if(players[pi]&&players[pi].slot===slot){p=players[pi];break;}
     rows+='<div class="prow '+(p?'':'empty')+'">'+
       '<i class="dot" style="background:'+PAL[slot-1].hex+';opacity:'+(p?1:.35)+'"></i>'+
       '<span>'+esc(p?p.name:'En attente')+'</span></div>';
@@ -1126,6 +1127,7 @@ function firstFreeSlot(){
 }
 function onIncoming(c){
   c.on('open',function(){
+    if(started){try{c.send({t:'started'});}catch(e){} setTimeout(function(){try{c.close();}catch(e){}},120);return;}
     var slot=firstFreeSlot();
     if(!slot){try{c.send({t:'full'});}catch(e){} setTimeout(function(){try{c.close();}catch(e){}},150);return;}
     conns.push(c);c.slot=slot;
@@ -1219,6 +1221,8 @@ function onHostData(d){
     endGame(d.w|0,true);
   }else if(d.t==='full'){
     toast('Partie complète');goMenu();
+  }else if(d.t==='started'){
+    toast('Cette partie a déjà commencé');goMenu();
   }
 }
 function applyState(d){
