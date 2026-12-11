@@ -1077,18 +1077,25 @@ function botBoat(slot){
 }
 var botBoatAt=0;
 
-function coalesceOwn(slot){
-  for(var guard=0;guard<60;guard++){
-    var a=-1,b=-1;
-    for(var i=0;i<provs.length&&a<0;i++){
-      if(own[i]!==slot)continue;
-      var adj=provs[i].adj;
-      for(var j=0;j<adj.length;j++){
-        var k=adj[j];
-        if(own[k]===slot){a=i;b=k;break;}
-      }
+function touchPair(slot){
+  for(var y=0;y<ROWS;y++)for(var x=0;x<COLS;x++){
+    var p=y*COLS+x, a=cells[p];
+    if(a<0||own[a]!==slot)continue;
+    for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){
+      if(!dx&&!dy)continue;
+      var nx=x+dx, ny=y+dy;
+      if(nx<0||ny<0||nx>=COLS||ny>=ROWS)continue;
+      var b=cells[ny*COLS+nx];
+      if(b>=0&&b!==a&&own[b]===slot)return [a,b];
     }
-    if(a<0)break;
+  }
+  return null;
+}
+function coalesceOwn(slot){
+  for(var guard=0;guard<80;guard++){
+    var pair=touchPair(slot);
+    if(!pair)break;
+    var a=pair[0], b=pair[1];
     var absorber=(provs[a].cells>=provs[b].cells)?a:b;
     var target=(absorber===a)?b:a;
     if(isHost&&mode==='host')broadcast({t:'mg',a:target,b:absorber});
@@ -1096,6 +1103,11 @@ function coalesceOwn(slot){
     trp[target]=0;
     mergeProvince(target,absorber);
   }
+}
+function coalesceAll(){
+  var cnt=new Array(MAXP+1).fill(0);
+  for(var i=0;i<provs.length;i++){var o=own[i];if(o)cnt[o]++;}
+  for(var sl=1;sl<=MAXP;sl++)if(cnt[sl]>1)coalesceOwn(sl);
 }
 function doAttack(from,to,r,bySlot,remote){
   if(to<0||!provs[to])return false;
@@ -1191,7 +1203,7 @@ function simulate(dt){
     }
   }
   endAcc+=g;
-  if(endAcc>0.5){endAcc=0;checkEnd();}
+  if(endAcc>0.5){endAcc=0;coalesceAll();checkEnd();}
   if(gameTime>900&&!over)endGame(leaderSlot());
 }
 
@@ -1702,6 +1714,7 @@ window.__HF={
   attack:function(f,t,r){return doAttack(f|0,t|0,r||0.6,mySlot,false);},
   boat:function(f,t,r){return sendBoat(f|0,t|0,r||0.6,mySlot,false);},
   setOwn:function(i,s){own[i|0]=s|0;dirty=true;},
+  setTrp:function(i,v){trp[i|0]=v;},
   coalesce:function(s){coalesceOwn(s|0);},
   boats:function(){return boats.map(function(b){return {id:b.id,slot:b.slot,x:b.x,y:b.y,tp:b.tp,target:b.target,seg:b.seg,len:b.path?b.path.length:0};});},
   state:function(){return {provs:provs.length,land:provs.reduce(function(a,p){return a+p.cells;},0),own:Array.from(own),trp:Array.from(trp),time:gameTime,over:over,started:started,players:players,mySlot:mySlot,boats:boats.length};},
