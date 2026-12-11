@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#070a12">
 <title>Jeux de Gabriel — projets, jeux et outils</title>
 <meta name="description" content="Les jeux et outils web de Gabriel : Neon Rift, Sky Hopper 3D, HTML Front, Neon Snake, Quiz Conjugaison et un banc d'essai comparatif.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23070a12'/><rect x='3' y='3' width='58' height='58' rx='12' fill='none' stroke='%237ef7d8' stroke-width='3'/><text x='32' y='46' font-family='Segoe UI,Arial,sans-serif' font-size='36' font-weight='700' fill='%237ef7d8' text-anchor='middle'>G</text></svg>">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect x='16' y='16' width='480' height='480' rx='108' fill='%230a63d8'/%3E%3Ccircle cx='256' cy='256' r='168' fill='%23f3f7ff'/%3E%3Cpolygon points='256,120 300,256 256,236 212,256' fill='%23ff3b30'/%3E%3Cpolygon points='256,392 212,256 256,276 300,256' fill='%23d8dee8'/%3E%3C/svg%3E">
 <style>
   :root{
     --bg:#070a12;--bg2:#0b1020;--panel:rgba(255,255,255,.055);--panel2:rgba(255,255,255,.09);
@@ -31,7 +31,7 @@
     border-bottom:1px solid var(--line)}
   .bar{display:flex;align-items:center;gap:16px;height:70px}
   .logo{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:21px;
-    color:#06131a;background:linear-gradient(160deg,#9dffe6,#5fe3c4);box-shadow:0 6px 18px rgba(126,247,216,.35)}
+    background:none;box-shadow:0 6px 18px rgba(10,99,216,.35)}
   .brand{font-weight:700;letter-spacing:.2px}
   .brand small{display:block;font-weight:500;font-size:12px;color:var(--muted);letter-spacing:.4px}
   nav{margin-left:auto;display:flex;align-items:center;gap:8px}
@@ -109,7 +109,7 @@
 <body>
 <header>
   <div class="wrap bar">
-    <div class="logo" aria-hidden="true">G</div>
+    <span class="logo" aria-hidden="true"><svg viewBox="0 0 512 512" width="30" height="30" style="display:block"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fa3ff"/><stop offset="1" stop-color="#0a63d8"/></linearGradient></defs><rect x="16" y="16" width="480" height="480" rx="108" fill="url(#cg)"/><circle cx="256" cy="256" r="168" fill="#f3f7ff"/><polygon points="256,120 300,256 256,236 212,256" fill="#ff3b30"/><polygon points="256,392 212,256 256,276 300,256" fill="#d8dee8"/><circle cx="256" cy="256" r="14" fill="#fff"/></svg></span>
     <div class="brand">Jeux de Gabriel<small>Projets web, jeux et outils</small></div>
     <nav>
       <a class="navlink" href="#projets">Projets</a>
@@ -124,7 +124,7 @@
     <h1>Des jeux qui tiennent<br>dans une <em>page web</em>.</h1>
     <p>Action 3D, arcade, stratégie et conjugaison : tout se lance dans le navigateur, sur ordinateur comme sur téléphone. Aucune installation, aucune publicité.</p>
     <div class="cta">
-      <a class="btn primary" href="https://github.com/Gmo657/jeux-windows/releases/latest" target="_blank" rel="noopener">⤓ Installer sur PC</a>
+      <a class="btn primary" href="https://github.com/Gmo657/wafari/releases/latest" target="_blank" rel="noopener">⤓ Installer sur PC</a>
       <a class="btn ghost" href="https://github.com/Gmo657" target="_blank" rel="noopener">Voir le code sur GitHub</a>
     </div>
     <div class="stats">
